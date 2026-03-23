@@ -1,0 +1,2639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PPG EVE Tools | Session 8</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --bg:       #050a12;
+      --panel:    #0a1628;
+      --card:     #0d1f3c;
+      --sidebar:  #070e1a;
+      --teal:     #00d4ff;
+      --teal-dim: #0099bb;
+      --gold:     #f0c040;
+      --green:    #00ff88;
+      --red:      #ff4455;
+      --text:     #c8dff0;
+      --dim:      #5a7a99;
+      --border:   #1a3a5c;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;
+         height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%,rgba(255,255,255,0.35) 0%,transparent 100%),
+        radial-gradient(1px 1px at 35% 65%,rgba(255,255,255,0.25) 0%,transparent 100%),
+        radial-gradient(1px 1px at 70% 15%,rgba(255,255,255,0.4) 0%,transparent 100%),
+        radial-gradient(1px 1px at 85% 50%,rgba(255,255,255,0.25) 0%,transparent 100%),
+        radial-gradient(2px 2px at 50% 40%,rgba(0,212,255,0.12) 0%,transparent 100%);}
+
+    /* ── HEADER ── */
+    .header{
+      position:relative;z-index:10;display:flex;align-items:center;
+      justify-content:space-between;padding:11px 20px;
+      background:var(--sidebar);border-bottom:1px solid var(--border);flex-shrink:0;
+    }
+    .logo{display:flex;align-items:center;gap:11px;}
+    .logo-hex{width:34px;height:34px;
+      background:linear-gradient(135deg,var(--teal),var(--teal-dim));
+      clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      display:flex;align-items:center;justify-content:center;
+      font-family:'Orbitron',monospace;font-weight:900;font-size:12px;
+      color:var(--bg);box-shadow:0 0 14px rgba(0,212,255,0.4);}
+    .logo-text .ppg{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:4px;color:var(--teal);}
+    .logo-text .title{font-family:'Orbitron',monospace;font-size:15px;font-weight:900;color:#fff;}
+    .hdr-right{display:flex;align-items:center;gap:10px;}
+    .status-pill{display:flex;align-items:center;gap:6px;background:rgba(0,212,255,0.07);
+      border:1px solid rgba(0,212,255,0.18);padding:5px 11px;border-radius:20px;font-size:11px;color:var(--dim);}
+    .dot{width:6px;height:6px;border-radius:50%;background:var(--dim);}
+    .dot.live{background:var(--green);box-shadow:0 0 8px var(--green);animation:blink 1.5s infinite;}
+    @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+    .btn-hdr{background:transparent;border:1px solid var(--border);color:var(--dim);
+      font-size:11px;padding:5px 11px;border-radius:4px;cursor:pointer;transition:all .2s;}
+    .btn-hdr:hover{border-color:var(--red);color:var(--red);}
+
+    /* ── LAYOUT ── */
+    .body{display:flex;flex:1;overflow:hidden;position:relative;z-index:1;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:76px;background:var(--sidebar);border-right:1px solid var(--border);
+      display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px;
+      overflow-y:auto;flex-shrink:0;}
+    .sidebar::-webkit-scrollbar{width:2px;}
+    .sidebar::-webkit-scrollbar-thumb{background:var(--border);}
+    .sb-btn{width:50px;height:50px;border-radius:50%;border:2px solid var(--border);
+      display:flex;align-items:center;justify-content:center;cursor:pointer;
+      transition:all .2s;flex-shrink:0;position:relative;overflow:visible;}
+    .sb-btn:hover,.sb-btn.active{border-color:var(--teal);box-shadow:0 0 14px rgba(0,212,255,0.35);}
+    .sb-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover;}
+    .sb-btn .placeholder{font-size:20px;}
+    .sb-btn .sdot{position:absolute;bottom:1px;right:1px;width:10px;height:10px;
+      border-radius:50%;background:var(--dim);border:2px solid var(--sidebar);}
+    .sb-btn .sdot.live{background:var(--green);animation:blink 1.5s infinite;}
+    .sb-all{width:50px;height:50px;border-radius:50%;
+      background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,80,120,0.15));
+      border:2px solid var(--teal-dim);display:flex;align-items:center;justify-content:center;
+      cursor:pointer;transition:all .2s;font-family:'Orbitron',monospace;
+      font-size:8px;font-weight:700;color:var(--teal);text-align:center;line-height:1.2;}
+    .sb-all:hover,.sb-all.active{border-color:var(--teal);box-shadow:0 0 16px rgba(0,212,255,0.4);}
+    .sb-add{width:50px;height:50px;border-radius:50%;border:2px dashed var(--border);
+      display:flex;align-items:center;justify-content:center;cursor:pointer;
+      transition:all .2s;color:var(--dim);font-size:22px;margin-top:4px;}
+    .sb-add:hover{border-color:var(--teal);color:var(--teal);box-shadow:0 0 10px rgba(0,212,255,0.2);}
+    .sb-divider{width:38px;height:1px;background:var(--border);}
+
+    /* ── MAIN CONTENT ── */
+    .content{flex:1;overflow-y:auto;padding:20px 24px;}
+    .content::-webkit-scrollbar{width:4px;}
+    .content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+    /* ── LOGIN ── */
+    #view-login{display:flex;align-items:center;justify-content:center;min-height:80%;animation:fadein .5s;}
+    .login-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+      padding:48px 52px;text-align:center;max-width:420px;width:100%;}
+    .eve-logo{font-family:'Orbitron',monospace;font-size:30px;font-weight:900;letter-spacing:3px;
+      background:linear-gradient(135deg,var(--teal),#fff);-webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+    .login-sub{color:var(--dim);font-size:13px;margin-bottom:28px;line-height:1.7;}
+    .btn-eve{display:flex;align-items:center;justify-content:center;gap:10px;
+      background:linear-gradient(135deg,var(--teal),var(--teal-dim));color:var(--bg);
+      font-family:'Orbitron',monospace;font-weight:700;font-size:12px;letter-spacing:2px;
+      padding:14px 28px;border:none;border-radius:6px;cursor:pointer;width:100%;
+      text-decoration:none;transition:all .2s;box-shadow:0 0 20px rgba(0,212,255,0.3);}
+    .btn-eve:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(0,212,255,0.5);}
+    .btn-demo{background:transparent;color:var(--dim);border:1px solid var(--border);
+      font-size:12px;padding:10px;border-radius:6px;cursor:pointer;width:100%;
+      margin-top:10px;transition:all .2s;}
+    .btn-demo:hover{border-color:var(--teal-dim);color:var(--teal);}
+
+    /* ── COMBINED HEADER BAND ── */
+    .combined-band{
+      background:linear-gradient(135deg,var(--panel),rgba(0,40,70,0.4));
+      border:1px solid rgba(0,212,255,0.2);border-radius:12px;
+      padding:24px 28px;margin-bottom:20px;display:flex;align-items:center;gap:32px;
+      position:relative;overflow:hidden;
+    }
+    .combined-band::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,transparent,var(--teal),transparent);}
+    .cb-label{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:3px;color:var(--dim);margin-bottom:6px;}
+    .cb-value{font-family:'Orbitron',monospace;font-weight:900;color:var(--teal);}
+    .cb-value.hero{font-size:40px;text-shadow:0 0 30px rgba(0,212,255,0.4);}
+    .cb-value.med{font-size:20px;color:var(--gold);}
+    .cb-value.sm{font-size:18px;color:var(--green);}
+    .cb-divider{width:1px;height:52px;background:var(--border);}
+
+    /* ── FLEET TOOLBAR ── */
+    .fleet-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+    .fleet-toolbar-left{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;color:var(--teal);}
+    .btn-new-fleet{background:rgba(0,212,255,0.08);border:1px solid var(--teal-dim);
+      color:var(--teal);font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;
+      padding:8px 16px;border-radius:6px;cursor:pointer;transition:all .2s;}
+    .btn-new-fleet:hover{background:rgba(0,212,255,0.16);box-shadow:0 0 12px rgba(0,212,255,0.2);}
+
+    /* ── FLEET GRID ── */
+    .fleet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;margin-bottom:20px;}
+
+    /* ── FLEET CARD ── */
+    .fleet-card{
+      background:var(--panel);border:1px solid var(--border);border-radius:12px;
+      overflow:hidden;transition:border-color .2s;
+    }
+    .fleet-card.drag-over{border-color:var(--teal);box-shadow:0 0 20px rgba(0,212,255,0.2);}
+
+    /* Color accent top bar */
+    .fleet-accent{height:3px;width:100%;}
+
+    .fleet-card-header{padding:14px 16px 10px;display:flex;align-items:flex-start;gap:10px;}
+    .fleet-color-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+
+    .fleet-name-wrap{flex:1;min-width:0;}
+    .fleet-name{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#fff;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text;
+      border:1px solid transparent;padding:2px 6px;border-radius:4px;transition:all .2s;margin-left:-6px;}
+    .fleet-name:hover:not(.locked){border-color:var(--border);}
+    .fleet-name:focus{outline:none;border-color:var(--teal);background:rgba(0,212,255,0.05);}
+    .fleet-role-badge{display:inline-flex;align-items:center;gap:4px;
+      font-size:10px;letter-spacing:1px;padding:2px 8px;border-radius:10px;
+      border:1px solid;margin-top:4px;font-family:'Orbitron',monospace;}
+    .fleet-actions-row{display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0;}
+
+    /* Lock button */
+    .btn-lock{width:28px;height:28px;border-radius:5px;border:1px solid var(--border);
+      background:transparent;color:var(--dim);cursor:pointer;transition:all .2s;
+      display:flex;align-items:center;justify-content:center;font-size:13px;}
+    .btn-lock:hover{border-color:var(--gold);color:var(--gold);}
+    .btn-lock.locked{border-color:var(--gold);color:var(--gold);
+      background:rgba(240,192,64,0.1);box-shadow:0 0 8px rgba(240,192,64,0.2);}
+
+    /* Delete fleet */
+    .btn-del-fleet{width:28px;height:28px;border-radius:5px;border:1px solid var(--border);
+      background:transparent;color:var(--dim);cursor:pointer;transition:all .2s;
+      display:flex;align-items:center;justify-content:center;font-size:13px;}
+    .btn-del-fleet:hover{border-color:var(--red);color:var(--red);}
+
+    /* Fleet stats row */
+    .fleet-stats{display:flex;gap:0;padding:0 16px 12px;border-bottom:1px solid var(--border);}
+    .fleet-stat{flex:1;text-align:center;}
+    .fleet-stat-val{font-family:'Orbitron',monospace;font-size:15px;font-weight:700;}
+    .fleet-stat-lbl{font-size:9px;letter-spacing:1px;color:var(--dim);margin-top:2px;font-family:'Orbitron',monospace;}
+    .fleet-stat-divider{width:1px;background:var(--border);margin:4px 0;}
+
+    /* Fleet notes */
+    .fleet-notes-wrap{padding:8px 16px;border-bottom:1px solid var(--border);}
+    .fleet-notes{width:100%;background:transparent;border:none;color:var(--dim);
+      font-size:11px;font-family:'Exo 2',sans-serif;resize:none;outline:none;
+      line-height:1.5;min-height:28px;}
+    .fleet-notes:focus{color:var(--text);}
+    .fleet-notes::placeholder{color:rgba(90,122,153,0.5);}
+
+    /* Fleet members drop zone */
+    .fleet-members{padding:12px 16px 14px;min-height:64px;}
+    .fleet-members-label{font-size:10px;letter-spacing:1px;color:var(--dim);
+      font-family:'Orbitron',monospace;margin-bottom:8px;}
+    .members-row{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;
+      border-radius:8px;padding:6px;border:1px dashed transparent;transition:all .2s;}
+    .members-row.droppable{border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.03);}
+
+    /* Member chip */
+    .member-chip{
+      display:flex;align-items:center;gap:6px;
+      background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.2);
+      border-radius:20px;padding:4px 10px 4px 4px;
+      cursor:grab;transition:all .2s;user-select:none;
+    }
+    .member-chip:active{cursor:grabbing;opacity:0.7;}
+    .member-chip.dragging{opacity:0.4;}
+    .member-chip .chip-portrait{width:28px;height:28px;border-radius:50%;
+      border:1px solid rgba(0,212,255,0.3);background:var(--card);
+      overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:14px;}
+    .member-chip .chip-portrait img{width:100%;height:100%;object-fit:cover;}
+    .member-chip .chip-name{font-size:12px;font-weight:600;white-space:nowrap;}
+    .member-chip .chip-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex-shrink:0;}
+    .member-chip .chip-dot.live{background:var(--green);}
+    .member-chip .chip-remove{width:16px;height:16px;border-radius:50%;
+      background:rgba(255,68,85,0.15);border:1px solid rgba(255,68,85,0.3);
+      color:var(--red);font-size:10px;cursor:pointer;display:flex;
+      align-items:center;justify-content:center;transition:all .2s;margin-left:2px;}
+    .member-chip .chip-remove:hover{background:rgba(255,68,85,0.3);}
+    .member-chip.locked-chip{cursor:default;opacity:0.8;}
+
+    /* Fleet OBS link */
+    .fleet-overlay{padding:8px 16px 14px;display:flex;gap:6px;align-items:center;}
+    .fleet-obs-label{font-size:9px;letter-spacing:1px;color:var(--dim);font-family:'Orbitron',monospace;white-space:nowrap;}
+    .fleet-obs-url{flex:1;background:var(--bg);border:1px solid var(--border);
+      color:var(--dim);font-size:10px;font-family:monospace;padding:5px 8px;
+      border-radius:4px;outline:none;}
+    .btn-obs-copy{background:rgba(0,212,255,0.08);border:1px solid var(--teal-dim);
+      color:var(--teal);font-size:10px;padding:5px 10px;border-radius:4px;
+      cursor:pointer;transition:all .2s;white-space:nowrap;}
+    .btn-obs-copy:hover{background:rgba(0,212,255,0.16);}
+    .btn-obs-copy.copied{color:var(--green);border-color:var(--green);}
+
+    /* ── UNASSIGNED POOL ── */
+    .unassigned-section{margin-top:4px;margin-bottom:20px;}
+    .unassigned-label{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;
+      color:var(--dim);margin-bottom:10px;}
+    .unassigned-pool{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;
+      background:rgba(255,255,255,0.02);border:1px dashed var(--border);
+      border-radius:10px;padding:10px;transition:all .2s;}
+    .unassigned-pool.droppable{border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.03);}
+    .unassigned-hint{color:var(--dim);font-size:12px;align-self:center;}
+
+    /* ── SINGLE CHAR VIEW ── */
+    #view-char{display:none;animation:fadein .4s;}
+    .char-hdr{display:flex;align-items:center;gap:14px;background:var(--panel);
+      border:1px solid var(--border);border-radius:10px;padding:14px 18px;margin-bottom:18px;}
+    .char-portrait{width:52px;height:52px;border-radius:50%;border:2px solid var(--teal);
+      box-shadow:0 0 14px rgba(0,212,255,0.3);background:var(--card);
+      display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;flex-shrink:0;}
+    .char-portrait img{width:100%;height:100%;object-fit:cover;}
+    .char-col{flex:1;}
+    .char-col .cname{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:#fff;}
+    .char-col .cstatus{font-size:12px;color:var(--dim);margin-top:3px;}
+    .char-col .cstatus.live{color:var(--green);}
+    .char-btns{display:flex;gap:8px;}
+    .btn-go{background:rgba(0,255,136,0.1);border:1px solid var(--green);color:var(--green);
+      font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;
+      padding:9px 16px;border-radius:6px;cursor:pointer;transition:all .2s;}
+    .btn-go:hover{background:rgba(0,255,136,0.2);}
+    .btn-end{background:rgba(255,68,85,0.1);border:1px solid var(--red);color:var(--red);
+      font-family:'Orbitron',monospace;font-size:11px;letter-spacing:1px;
+      padding:9px 16px;border-radius:6px;cursor:pointer;transition:all .2s;opacity:.4;pointer-events:none;}
+    .btn-end.on{opacity:1;pointer-events:auto;}
+    .btn-end.on:hover{background:rgba(255,68,85,0.2);}
+    .cstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .cstat-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:20px;position:relative;overflow:hidden;}
+    .cstat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:.4;}
+    .cstat-card.hero{grid-column:1/-1;}
+    .cstat-card.gold::before{background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+    .cstat-card.green::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+    .cslbl{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;}
+    .csval{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;color:var(--teal);}
+    .cstat-card.hero .csval{font-size:40px;text-shadow:0 0 28px rgba(0,212,255,0.4);}
+    .cstat-card.gold .csval{color:var(--gold);}
+    .cstat-card.green .csval{color:var(--green);}
+    .csunit{font-size:11px;color:var(--dim);margin-top:5px;}
+
+    /* ── MODAL ── */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);
+      display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px);}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;
+      padding:32px;width:420px;max-width:90vw;animation:fadein .3s;}
+    .modal h2{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;
+      color:var(--teal);margin-bottom:8px;}
+    .modal p{color:var(--dim);font-size:13px;margin-bottom:20px;line-height:1.6;}
+    .modal-btns{display:flex;flex-direction:column;gap:8px;}
+    .modal-btn{padding:12px;border-radius:8px;font-family:'Orbitron',monospace;
+      font-size:12px;letter-spacing:1px;cursor:pointer;transition:all .2s;border:1px solid;text-align:center;}
+    .modal-btn.primary{background:rgba(0,212,255,0.1);border-color:var(--teal);color:var(--teal);}
+    .modal-btn.primary:hover{background:rgba(0,212,255,0.2);}
+    .modal-btn.secondary{background:transparent;border-color:var(--border);color:var(--dim);}
+    .modal-btn.secondary:hover{border-color:var(--teal-dim);color:var(--text);}
+
+    /* New fleet modal inputs */
+    .modal-field{margin-bottom:14px;}
+    .modal-field label{display:block;font-size:11px;letter-spacing:1px;color:var(--dim);
+      font-family:'Orbitron',monospace;margin-bottom:6px;}
+    .modal-field input,.modal-field select,.modal-field textarea{
+      width:100%;background:var(--bg);border:1px solid var(--border);
+      color:var(--text);font-size:13px;padding:9px 12px;border-radius:6px;
+      outline:none;font-family:'Exo 2',sans-serif;transition:border-color .2s;}
+    .modal-field input:focus,.modal-field select:focus,.modal-field textarea:focus{border-color:var(--teal);}
+    .modal-field select option{background:var(--panel);}
+    .color-picker{display:flex;gap:8px;flex-wrap:wrap;}
+    .color-swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;
+      border:2px solid transparent;transition:all .2s;}
+    .color-swatch:hover,.color-swatch.selected{border-color:#fff;transform:scale(1.15);}
+
+    @keyframes fadein{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+    /* ══════════════════════════════════════════════════════
+       SESSION 5/6 - STYLES
+    ══════════════════════════════════════════════════════ */
+
+    /* ── UPDATE BADGE in header ── */
+    .update-badge{
+      display:none;align-items:center;gap:6px;
+      background:rgba(240,192,64,0.12);border:1px solid rgba(240,192,64,0.4);
+      color:var(--gold);font-size:11px;padding:5px 12px;border-radius:20px;
+      cursor:pointer;transition:all .2s;animation:pulse-gold 2s infinite;
+    }
+    .update-badge:hover{background:rgba(240,192,64,0.22);}
+    .update-badge.visible{display:flex;}
+    @keyframes pulse-gold{0%,100%{box-shadow:0 0 0 0 rgba(240,192,64,0.3);}50%{box-shadow:0 0 0 6px rgba(240,192,64,0);}}
+
+    /* ── MAIN TABS ── */
+    .main-tabs{
+      display:flex;gap:0;border-bottom:1px solid var(--border);
+      margin-bottom:18px;flex-shrink:0;
+    }
+    .main-tab{
+      font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;
+      padding:10px 20px;cursor:pointer;color:var(--dim);
+      border-bottom:2px solid transparent;transition:all .2s;
+    }
+    .main-tab:hover{color:var(--text);}
+    .main-tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+
+    /* ── PROMO BANNERS ── */
+    .banner-row{
+      display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;
+    }
+    .promo-banner{
+      flex:1;min-width:260px;border-radius:10px;overflow:hidden;
+      display:flex;align-items:stretch;text-decoration:none;
+      border:1px solid var(--border);transition:all .2s;cursor:pointer;
+      position:relative;
+    }
+    .promo-banner:hover{transform:translateY(-2px);border-color:var(--teal);}
+
+    /* Markee Dragon banner */
+    .banner-md{
+      background:linear-gradient(135deg,#0a1628 0%,#0d2040 50%,#091520 100%);
+    }
+    .banner-md:hover{box-shadow:0 0 20px rgba(0,212,255,0.25);}
+    .banner-md-accent{width:4px;background:linear-gradient(180deg,var(--teal),var(--teal-dim));flex-shrink:0;}
+    .banner-md-body{padding:14px 16px;flex:1;}
+    .banner-md-tag{font-size:9px;letter-spacing:2px;color:var(--teal);
+      font-family:'Orbitron',monospace;margin-bottom:5px;opacity:.8;}
+    .banner-md-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+      color:#fff;margin-bottom:4px;}
+    .banner-md-sub{font-size:11px;color:var(--dim);line-height:1.5;}
+    .banner-md-cta{
+      display:flex;align-items:center;justify-content:center;
+      padding:0 16px;
+      font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;
+      color:var(--teal);white-space:nowrap;gap:4px;
+    }
+
+    /* PPG Rewards banner */
+    .banner-ppg{
+      background:linear-gradient(135deg,#0d1628 0%,#1a0a2e 50%,#0a0d1f 100%);
+    }
+    .banner-ppg:hover{box-shadow:0 0 20px rgba(187,102,255,0.25);}
+    .banner-ppg-accent{width:4px;background:linear-gradient(180deg,#bb66ff,#7733cc);flex-shrink:0;}
+    .banner-ppg-body{padding:14px 16px;flex:1;}
+    .banner-ppg-tag{font-size:9px;letter-spacing:2px;color:#bb66ff;
+      font-family:'Orbitron',monospace;margin-bottom:5px;opacity:.8;}
+    .banner-ppg-title{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+      color:#fff;margin-bottom:4px;}
+    .banner-ppg-sub{font-size:11px;color:var(--dim);line-height:1.5;}
+    .banner-ppg-cta{
+      display:flex;align-items:center;justify-content:center;
+      padding:0 16px;
+      font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;
+      color:#bb66ff;white-space:nowrap;gap:4px;
+    }
+
+    /* ── HISTORY VIEW ── */
+    #view-history{display:none;animation:fadein .4s;}
+
+    .history-summary{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+      gap:12px;margin-bottom:20px;
+    }
+    .hist-stat{
+      background:var(--panel);border:1px solid var(--border);border-radius:10px;
+      padding:16px;position:relative;overflow:hidden;
+    }
+    .hist-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:.5;}
+    .hist-stat.gold::before{background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+    .hist-stat.green::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+    .hist-stat.purple::before{background:linear-gradient(90deg,transparent,#bb66ff,transparent);}
+    .hist-lbl{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;
+      color:var(--dim);margin-bottom:8px;}
+    .hist-val{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;color:var(--teal);}
+    .hist-stat.gold .hist-val{color:var(--gold);}
+    .hist-stat.green .hist-val{color:var(--green);}
+    .hist-stat.purple .hist-val{color:#bb66ff;}
+
+    /* Character breakdown table */
+    .hist-char-table{
+      background:var(--panel);border:1px solid var(--border);border-radius:10px;
+      overflow:hidden;margin-bottom:20px;
+    }
+    .hist-table-head{
+      display:grid;grid-template-columns:1fr 130px 100px 80px;
+      padding:10px 16px;border-bottom:1px solid var(--border);
+      font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:var(--dim);
+    }
+    .hist-table-row{
+      display:grid;grid-template-columns:1fr 130px 100px 80px;
+      padding:10px 16px;border-bottom:1px solid rgba(26,58,92,0.5);transition:background .15s;
+    }
+    .hist-table-row:last-child{border-bottom:none;}
+    .hist-table-row:hover{background:rgba(0,212,255,0.03);}
+    .hist-char-name{font-size:13px;font-weight:600;color:var(--text);}
+    .hist-char-isk{font-family:'Orbitron',monospace;font-size:12px;color:var(--gold);}
+    .hist-char-count{font-size:12px;color:var(--dim);}
+    .hist-char-avg{font-family:'Orbitron',monospace;font-size:12px;color:var(--green);}
+
+    /* Session log */
+    .hist-log-header{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+    }
+    .hist-log-title{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;color:var(--teal);}
+    .btn-clear-hist{
+      background:transparent;border:1px solid var(--red);color:var(--red);
+      font-size:10px;padding:5px 12px;border-radius:4px;cursor:pointer;transition:all .2s;
+    }
+    .btn-clear-hist:hover{background:rgba(255,68,85,0.1);}
+
+    .hist-log{
+      background:var(--panel);border:1px solid var(--border);border-radius:10px;
+      overflow:hidden;
+    }
+    .hist-log-row{
+      display:grid;grid-template-columns:160px 1fr 130px 100px 90px;
+      padding:9px 16px;border-bottom:1px solid rgba(26,58,92,0.5);
+      font-size:12px;align-items:center;transition:background .15s;
+    }
+    .hist-log-row:hover{background:rgba(0,212,255,0.03);}
+    .hist-log-row:last-child{border-bottom:none;}
+    .hist-log-head{
+      background:rgba(0,0,0,0.3);font-family:'Orbitron',monospace;font-size:9px;
+      letter-spacing:1px;color:var(--dim);padding:10px 16px;
+      display:grid;grid-template-columns:160px 1fr 130px 100px 90px;
+    }
+    .hist-log-date{color:var(--dim);font-size:11px;}
+    .hist-log-char{color:var(--text);font-weight:600;}
+    .hist-log-isk{font-family:'Orbitron',monospace;color:var(--gold);}
+    .hist-log-dur{color:var(--dim);}
+    .hist-log-isk.negative{color:var(--red);}
+    .hist-empty{
+      padding:40px;text-align:center;color:var(--dim);font-size:13px;
+    }
+
+    /* ── SESSION 6: NET PROFIT PANEL ── */
+    /* Appears in the character stats view after session ends */
+    .net-profit-panel{
+      background:var(--panel);border:1px solid var(--border);border-radius:12px;
+      overflow:hidden;margin-top:14px;
+    }
+    .net-profit-panel::before{content:'';display:block;height:2px;
+      background:linear-gradient(90deg,transparent,var(--green),transparent);}
+    .npp-header{
+      padding:14px 18px 10px;display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid var(--border);
+    }
+    .npp-title{font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;color:var(--green);}
+    .npp-badge{font-size:10px;color:var(--dim);padding:3px 8px;border-radius:10px;
+      border:1px solid var(--border);}
+    .npp-totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-bottom:1px solid var(--border);}
+    .npp-total{padding:14px 16px;text-align:center;border-right:1px solid var(--border);}
+    .npp-total:last-child{border-right:none;}
+    .npp-total-lbl{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;
+      color:var(--dim);margin-bottom:6px;}
+    .npp-total-val{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;}
+    .npp-total-val.potential{color:var(--gold);}
+    .npp-total-val.consumed{color:var(--red);}
+    .npp-total-val.net{color:var(--green);}
+    .npp-total-val.neg{color:var(--red);}
+
+    .npp-section{padding:12px 18px;}
+    .npp-section-title{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;
+      color:var(--dim);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+    .npp-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+    .npp-item{display:flex;align-items:center;justify-content:space-between;
+      padding:5px 0;border-bottom:1px solid rgba(26,58,92,0.4);}
+    .npp-item:last-child{border-bottom:none;}
+    .npp-item-name{font-size:12px;color:var(--text);}
+    .npp-item-qty{font-size:11px;color:var(--dim);margin-left:6px;}
+    .npp-item-isk{font-family:'Orbitron',monospace;font-size:12px;}
+    .npp-item-isk.pos{color:var(--gold);}
+    .npp-item-isk.neg{color:var(--red);}
+    .npp-empty{color:var(--dim);font-size:11px;padding:6px 0;font-style:italic;}
+
+    /* History log: add net ISK column */
+    .hist-log-row{
+      display:grid;grid-template-columns:140px 1fr 110px 110px 90px 70px;
+      padding:9px 16px;border-bottom:1px solid rgba(26,58,92,0.5);
+      font-size:12px;align-items:center;transition:background .15s;
+    }
+    .hist-log-head{
+      background:rgba(0,0,0,0.3);font-family:'Orbitron',monospace;font-size:9px;
+      letter-spacing:1px;color:var(--dim);padding:10px 16px;
+      display:grid;grid-template-columns:140px 1fr 110px 110px 90px 70px;
+    }
+    .hist-log-net{font-family:'Orbitron',monospace;}
+    .hist-log-net.pos{color:var(--green);}
+    .hist-log-net.neg{color:var(--red);}
+    .hist-log-potential{font-family:'Orbitron',monospace;color:var(--gold);}
+
+    /* Expandable row for item breakdown in history */
+    .hist-log-row{cursor:pointer;}
+    .hist-log-row.expanded{background:rgba(0,212,255,0.04);}
+    .hist-item-detail{
+      display:none;padding:10px 16px 14px;background:rgba(0,0,0,0.2);
+      border-bottom:1px solid rgba(26,58,92,0.5);
+    }
+    .hist-item-detail.open{display:block;}
+    .hist-detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .hist-detail-title{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;
+      color:var(--dim);margin-bottom:6px;}
+    .hist-detail-item{display:flex;justify-content:space-between;font-size:11px;
+      padding:3px 0;border-bottom:1px solid rgba(26,58,92,0.3);}
+    .hist-detail-item:last-child{border-bottom:none;}
+    .hist-detail-item-name{color:var(--text);}
+    .hist-detail-item-isk{font-family:'Orbitron',monospace;font-size:11px;}
+    .hist-detail-item-isk.pos{color:var(--gold);}
+    .hist-detail-item-isk.neg{color:var(--red);}
+    .hist-detail-none{color:var(--dim);font-size:11px;font-style:italic;}
+
+    /* ── FLEET TAB WRAPPER ── */
+    #tab-fleets{display:block;}
+    #tab-history{display:none;}
+    /* SESSION 10: Cargo Estimator tab */
+    #tab-cargo{display:none;}
+
+    /* ══════════════════════════════════════════════════════
+       SESSION 7 - STYLES
+    ══════════════════════════════════════════════════════ */
+
+    /* ── SETTINGS TAB ── */
+    #tab-settings{display:none;}
+    .settings-section{
+      background:var(--panel);border:1px solid var(--border);border-radius:12px;
+      overflow:hidden;margin-bottom:18px;
+    }
+    .settings-section-hdr{
+      padding:14px 18px;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;gap:10px;
+    }
+    .settings-section-icon{font-size:18px;}
+    .settings-section-title{
+      font-family:'Orbitron',monospace;font-size:11px;letter-spacing:2px;color:var(--teal);
+    }
+    .settings-section-desc{font-size:11px;color:var(--dim);margin-left:auto;max-width:300px;text-align:right;}
+    .settings-body{padding:18px 20px;}
+    .settings-row{margin-bottom:16px;}
+    .settings-row:last-child{margin-bottom:0;}
+    .settings-label{
+      font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;color:var(--dim);
+      margin-bottom:6px;display:flex;align-items:center;gap:8px;
+    }
+    .settings-label .lbl-badge{
+      font-size:8px;padding:2px 6px;border-radius:8px;
+      background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.3);color:var(--teal);
+    }
+    .settings-input{
+      width:100%;background:var(--bg);border:1px solid var(--border);
+      color:var(--text);font-size:13px;padding:10px 14px;border-radius:6px;
+      outline:none;font-family:'Exo 2',sans-serif;transition:border-color .2s;
+    }
+    .settings-input:focus{border-color:var(--teal);}
+    .settings-input.webhook{font-family:monospace;font-size:11px;}
+    .settings-save-row{display:flex;gap:10px;align-items:center;margin-top:6px;}
+    .btn-settings-save{
+      background:rgba(0,212,255,0.1);border:1px solid var(--teal);
+      color:var(--teal);font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;
+      padding:8px 20px;border-radius:6px;cursor:pointer;transition:all .2s;
+    }
+    .btn-settings-save:hover{background:rgba(0,212,255,0.2);}
+    .settings-saved-msg{font-size:11px;color:var(--green);opacity:0;transition:opacity .3s;}
+    .settings-saved-msg.show{opacity:1;}
+
+    /* Station picker */
+    .station-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+    .station-entry{
+      display:flex;align-items:center;gap:8px;
+      background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 12px;
+    }
+    .station-entry input{
+      flex:1;background:transparent;border:none;color:var(--text);
+      font-size:12px;font-family:monospace;outline:none;
+    }
+    .station-entry-label{font-size:11px;color:var(--dim);white-space:nowrap;}
+    .station-entry-name{font-size:11px;color:var(--teal);margin-left:4px;}
+    .btn-station-remove{
+      background:transparent;border:none;color:var(--red);cursor:pointer;
+      font-size:14px;padding:0 4px;opacity:.6;transition:opacity .2s;
+    }
+    .btn-station-remove:hover{opacity:1;}
+    .btn-add-station{
+      background:transparent;border:1px dashed var(--border);color:var(--dim);
+      font-size:11px;padding:7px 14px;border-radius:6px;cursor:pointer;
+      transition:all .2s;width:100%;text-align:center;margin-top:4px;
+    }
+    .btn-add-station:hover{border-color:var(--teal);color:var(--teal);}
+
+    /* ── ISK GOAL PROGRESS BAR (in char view) ── */
+    .isk-goal-bar-wrap{
+      background:var(--panel);border:1px solid var(--border);border-radius:10px;
+      padding:14px 16px;margin-top:12px;
+    }
+    .isk-goal-bar-wrap::before{content:'';display:block;height:2px;margin:-14px -16px 12px;
+      background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+    .goal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+    .goal-label{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:var(--gold);}
+    .goal-values{font-family:'Orbitron',monospace;font-size:11px;color:var(--dim);}
+    .goal-values span{color:var(--gold);}
+    .goal-track{
+      height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;
+      position:relative;
+    }
+    .goal-fill{
+      height:100%;border-radius:4px;transition:width .6s ease;
+      background:linear-gradient(90deg,var(--gold),#fff8aa);
+      box-shadow:0 0 8px rgba(240,192,64,0.5);
+    }
+    .goal-fill.done{background:linear-gradient(90deg,var(--green),#aaffcc);
+      box-shadow:0 0 8px rgba(0,255,136,0.5);}
+    .goal-pct{
+      font-family:'Orbitron',monospace;font-size:10px;color:var(--gold);
+      text-align:right;margin-top:5px;
+    }
+    .goal-pct.done{color:var(--green);}
+
+    /* ── CSV EXPORT BUTTON (history header) ── */
+    .btn-export-csv{
+      background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.3);
+      color:var(--green);font-size:10px;padding:5px 12px;border-radius:4px;
+      cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block;
+      font-family:'Orbitron',monospace;letter-spacing:1px;
+    }
+    .btn-export-csv:hover{background:rgba(0,255,136,0.16);}
+
+    /* ── DISCORD TEST button ── */
+    .btn-discord-test{
+      background:rgba(88,101,242,0.12);border:1px solid rgba(88,101,242,0.4);
+      color:#7289da;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;
+      padding:8px 16px;border-radius:6px;cursor:pointer;transition:all .2s;
+    }
+    .btn-discord-test:hover{background:rgba(88,101,242,0.22);}
+
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-hex">P</div>
+    <div class="logo-text">
+      <div class="ppg">PlayPoint Games</div>
+      <div class="title">EVE Tools</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <a class="update-badge" id="update-badge" href="#" target="_blank" title="New version available">⬆ UPDATE AVAILABLE</a>
+    <div class="status-pill"><div class="dot" id="hdr-dot"></div><span id="hdr-text">No characters</span></div>
+    <button class="btn-hdr" id="btn-logout-all" onclick="logoutAll()" style="display:none">LOGOUT ALL</button>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-all active" id="sb-all" onclick="showFleets()" title="Fleet Overview">ALL</div>
+    <div class="sb-divider" id="sb-div" style="display:none"></div>
+    <div id="sb-chars"></div>
+    <div class="sb-add" id="sb-add" onclick="addCharacter()" title="Add Character" style="display:none">+</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- LOGIN -->
+    <div id="view-login">
+      <div class="login-card">
+        <div class="eve-logo">EVE ONLINE</div>
+        <p class="login-sub">Multi-fleet ISK tracker.<br/>Organize your pilots, track every ISK.<br/>Stream live with per-fleet OBS overlays.</p>
+        <a href="/auth/eve" class="btn-eve">🔐 LOGIN WITH EVE ONLINE</a>
+        <button class="btn-demo" onclick="window.location.href='/auth/eve'">Try Demo Mode</button>
+      </div>
+    </div>
+
+    <!-- FLEET OVERVIEW (tabs wrapper) -->
+    <div id="view-fleets" style="display:none">
+
+      <!-- MAIN NAVIGATION TABS -->
+      <div class="main-tabs">
+        <div class="main-tab active" id="tab-btn-fleets" onclick="switchTab('fleets')">⚓ FLEETS</div>
+        <div class="main-tab" id="tab-btn-history" onclick="switchTab('history')">📋 SESSION HISTORY</div>
+        <!-- SESSION 10: Cargo Paste Estimator tab -->
+        <div class="main-tab" id="tab-btn-cargo" onclick="switchTab('cargo')">📦 CARGO ESTIMATOR</div>
+        <div class="main-tab" id="tab-btn-settings" onclick="switchTab('settings')">⚙ SETTINGS</div>
+      </div>
+
+      <!-- ── FLEET TAB ── -->
+      <div id="tab-fleets">
+
+      <!-- SPONSOR BANNERS -->
+      <div class="banner-row">
+
+        <!-- Markee Dragon Banner -->
+        <a class="promo-banner banner-md" href="https://store.markeedragon.com/affiliate.php?id=1198" target="_blank" rel="noopener">
+          <div class="banner-md-accent"></div>
+          <div class="banner-md-body">
+            <div class="banner-md-tag">🐉 OFFICIAL SPONSOR</div>
+            <div class="banner-md-title">MARKEE DRAGON</div>
+            <div class="banner-md-sub">PLEX, Omega, & Game Time<br/>Best prices for EVE pilots</div>
+          </div>
+          <div class="banner-md-cta">SHOP NOW →</div>
+        </a>
+
+        <!-- PPG Rewards Banner -->
+        <a class="promo-banner banner-ppg" href="https://playpointgames.com/r/0e02f0d5" target="_blank" rel="noopener">
+          <div class="banner-ppg-accent"></div>
+          <div class="banner-ppg-body">
+            <div class="banner-ppg-tag">🎮 PPG REWARDS</div>
+            <div class="banner-ppg-title">PLAY · EARN · REDEEM</div>
+            <div class="banner-ppg-sub">Earn points watching streams<br/>Redeem for in-game codes</div>
+          </div>
+          <div class="banner-ppg-cta">JOIN NOW →</div>
+        </a>
+
+      </div><!-- /banner-row -->
+
+      <!-- Combined band -->
+      <div class="combined-band" id="combined-band">
+        <div>
+          <div class="cb-label">⚡ ALL FLEETS ISK/HR</div>
+          <div class="cb-value hero" id="cb-iskhr">—</div>
+        </div>
+        <div class="cb-divider"></div>
+        <div>
+          <div class="cb-label">TOTAL EARNED</div>
+          <div class="cb-value med" id="cb-earned">—</div>
+        </div>
+        <div class="cb-divider"></div>
+        <div>
+          <div class="cb-label">ACTIVE PILOTS</div>
+          <div class="cb-value sm" id="cb-pilots">0</div>
+        </div>
+      </div>
+
+      <!-- Fleet toolbar -->
+      <div class="fleet-toolbar">
+        <div class="fleet-toolbar-left">FLEET ORGANIZER</div>
+        <button class="btn-new-fleet" onclick="openNewFleetModal()">+ NEW FLEET</button>
+      </div>
+
+      <!-- Fleet cards -->
+      <div class="fleet-grid" id="fleet-grid"></div>
+
+      <!-- Unassigned pool -->
+      <div class="unassigned-section" id="unassigned-section" style="display:none">
+        <div class="unassigned-label">UNASSIGNED PILOTS</div>
+        <div class="unassigned-pool" id="unassigned-pool"
+          ondragover="onDragOver(event,'unassigned')"
+          ondrop="onDrop(event,'unassigned')"
+          ondragleave="onDragLeave(event)">
+          <span class="unassigned-hint">Drag characters here to unassign</span>
+        </div>
+      </div>
+
+    </div><!-- /tab-fleets -->
+
+      <!-- ── HISTORY TAB ── -->
+      <div id="tab-history" style="display:none">
+        <div id="view-history">
+
+          <!-- Summary stats -->
+          <div class="history-summary" id="hist-summary">
+            <div class="hist-stat"><div class="hist-lbl">⚡ ALL-TIME ISK</div><div class="hist-val" id="hist-alltime">—</div></div>
+            <div class="hist-stat gold"><div class="hist-lbl">💰 SESSIONS LOGGED</div><div class="hist-val" id="hist-count">0</div></div>
+            <div class="hist-stat green"><div class="hist-lbl">⏱ BEST SESSION</div><div class="hist-val" id="hist-best">—</div></div>
+            <div class="hist-stat purple"><div class="hist-lbl">👤 CHARACTERS</div><div class="hist-val" id="hist-chars-count">0</div></div>
+          </div>
+
+          <!-- Per-character breakdown -->
+          <div class="hist-char-table" id="hist-char-table" style="display:none">
+            <div class="hist-table-head">
+              <span>CHARACTER</span><span>TOTAL EARNED</span><span>SESSIONS</span><span>AVG/SESSION</span>
+            </div>
+            <div id="hist-char-rows"></div>
+          </div>
+
+          <!-- Session log -->
+          <div class="hist-log-header">
+            <div class="hist-log-title">SESSION LOG</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <!-- SESSION 7: Download full history as CSV — opens save dialog -->
+              <a class="btn-export-csv" id="btn-export-csv" href="/api/history/export.csv" download="ppg-eve-sessions.csv">⬇ EXPORT CSV</a>
+              <button class="btn-clear-hist" onclick="clearHistory()">🗑 CLEAR ALL</button>
+            </div>
+          </div>
+          <div class="hist-log" id="hist-log">
+            <div class="hist-log-head">
+              <span>DATE / TIME</span><span>CHARACTER</span><span>WALLET ISK</span><span>POTENTIAL ISK</span><span>DURATION</span><span>TYPE</span>
+            </div>
+            <div id="hist-log-rows">
+              <div class="hist-empty">No sessions recorded yet.<br/>Start a session and stop it to begin logging history.</div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /tab-history -->
+
+      <!-- ── SETTINGS TAB (SESSION 8) ── -->
+      <div id="tab-settings" style="display:none">
+
+        <!-- DISCORD WEBHOOK -->
+        <div class="settings-section">
+          <div class="settings-section-hdr">
+            <div class="settings-section-icon">💬</div>
+            <div class="settings-section-title">DISCORD WEBHOOK</div>
+            <div class="settings-section-desc">Posts a PPG-branded session summary to your Discord server when a session ends</div>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row">
+              <div class="settings-label">WEBHOOK URL <span class="lbl-badge">OPTIONAL</span></div>
+              <!-- Paste your Discord webhook URL here. Get it from: Discord Server Settings → Integrations → Webhooks → New Webhook → Copy URL -->
+              <input class="settings-input webhook" id="cfg-discord" type="text"
+                placeholder="https://discord.com/api/webhooks/…"/>
+            </div>
+
+            <!-- SESSION 8: Discord @Role Mention -->
+            <!-- When set, the webhook post will ping this role above the embed so Discord sends a notification. -->
+            <!-- To find a Role ID: Discord → Server Settings → Roles → right-click your role → Copy Role ID -->
+            <!-- Make sure Developer Mode is ON in Discord (User Settings → Advanced → Developer Mode) -->
+            <div class="settings-row" style="margin-top:10px;">
+              <div class="settings-label">@ROLE MENTION ID <span class="lbl-badge">OPTIONAL</span></div>
+              <input class="settings-input" id="cfg-discord-role" type="text"
+                placeholder="e.g. 1234567890123456789 (leave blank to disable)"/>
+              <div style="font-size:11px;color:var(--dim);margin-top:5px;line-height:1.6;">
+                Paste a Discord Role ID to ping that role when a session ends. 
+                Get it in Discord: <b style="color:var(--text)">Server Settings → Roles → right-click role → Copy Role ID</b>.
+                Requires Developer Mode ON in Discord (User Settings → Advanced).
+              </div>
+            </div>
+
+            <div class="settings-save-row">
+              <button class="btn-settings-save" onclick="saveSettings()">SAVE</button>
+              <!-- Test fires a sample embed to confirm the webhook works -->
+              <button class="btn-discord-test" onclick="testDiscord()">TEST POST</button>
+              <span class="settings-saved-msg" id="discord-saved">✓ Saved</span>
+            </div>
+            <div style="margin-top:10px;font-size:11px;color:var(--dim);line-height:1.7;">
+              How to get a webhook URL: Go to your Discord server → <b style="color:var(--text)">Server Settings</b>
+              → <b style="color:var(--text)">Integrations</b> → <b style="color:var(--text)">Webhooks</b>
+              → Create New Webhook → Copy URL → paste above.
+            </div>
+          </div>
+        </div>
+
+        <!-- SESSION ISK GOAL -->
+        <div class="settings-section">
+          <div class="settings-section-hdr">
+            <div class="settings-section-icon">🎯</div>
+            <div class="settings-section-title">SESSION ISK GOAL</div>
+            <div class="settings-section-desc">Shows a progress bar during active sessions. Resets each session.</div>
+          </div>
+          <div class="settings-body">
+            <div class="settings-row">
+              <div class="settings-label">TARGET ISK PER SESSION <span class="lbl-badge">OPTIONAL</span></div>
+              <!-- Enter a number — e.g. 50000000 for 50M ISK. Use 0 to disable the goal bar. -->
+              <input class="settings-input" id="cfg-iskgoal" type="number" min="0"
+                placeholder="e.g. 50000000 for 50M ISK goal"/>
+              <div style="font-size:11px;color:var(--dim);margin-top:5px;">Enter raw ISK amount (e.g. 50000000 = 50M). Set to 0 to hide the goal bar.</div>
+            </div>
+            <div class="settings-save-row">
+              <button class="btn-settings-save" onclick="saveSettings()">SAVE</button>
+              <span class="settings-saved-msg" id="goal-saved">✓ Saved</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MULTI-STATION TRACKING -->
+        <div class="settings-section">
+          <div class="settings-section-hdr">
+            <div class="settings-section-icon">🏭</div>
+            <div class="settings-section-title">TRACKED STATIONS</div>
+            <div class="settings-section-desc">Track assets at up to 3 stations. Home station is always included automatically.</div>
+          </div>
+          <div class="settings-body">
+            <div style="font-size:11px;color:var(--dim);margin-bottom:12px;line-height:1.7;">
+              Add extra station IDs to track assets beyond your home station. Find a station ID by hovering over it
+              in-game → Show Info → look at the URL or use a site like <b style="color:var(--text)">evewho.com</b>.
+              NPC station IDs are typically 8-digit numbers starting with 6 (e.g. 60003760 = Jita 4-4).
+            </div>
+            <!-- Station entries are rendered here by JS -->
+            <div class="station-list" id="station-list"></div>
+            <!-- Only shows Add button if fewer than 3 extra stations -->
+            <button class="btn-add-station" id="btn-add-station" onclick="addStationEntry()">+ ADD STATION</button>
+            <div class="settings-save-row" style="margin-top:14px;">
+              <button class="btn-settings-save" onclick="saveSettings()">SAVE STATIONS</button>
+              <span class="settings-saved-msg" id="station-saved">✓ Saved</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SESSION 8: KILLMAIL LOSS DETECTION INFO -->
+        <div class="settings-section">
+          <div class="settings-section-hdr">
+            <div class="settings-section-icon">🚨</div>
+            <div class="settings-section-title">KILLMAIL LOSS DETECTION</div>
+            <div class="settings-section-desc">Automatically detects ship losses during sessions and deducts hull value from net ISK</div>
+          </div>
+          <div class="settings-body">
+            <div style="font-size:12px;color:var(--text);line-height:1.8;margin-bottom:12px;">
+              <b style="color:var(--teal);">How it works:</b> When you stop a session, PPG checks your recent killmails via ESI.
+              If you lost a ship during that session, the Jita value of the hull is subtracted from your Net ISK
+              so your session profit reflects the true cost of the loss.
+            </div>
+            <div style="font-size:11px;color:var(--dim);line-height:1.7;background:rgba(255,68,85,0.06);
+              border:1px solid rgba(255,68,85,0.2);border-radius:6px;padding:10px 12px;">
+              <!-- Scope note — existing characters logged in before Session 8 need to re-login once -->
+              ⚠ <b style="color:var(--text)">Requires one-time re-login:</b> This feature uses the 
+              <code style="color:var(--teal);font-size:10px;">esi-killmails.read_killmails.v1</code> scope which was 
+              added in Session 8. Characters logged in before this update will need to log out and back in once 
+              to grant the new permission. Loss detection is silently skipped for characters without the scope —
+              all other features continue working normally.
+            </div>
+            <div style="font-size:11px;color:var(--dim);margin-top:10px;line-height:1.7;">
+              Loss events appear in session History and Discord embeds. The embed turns 
+              <b style="color:var(--red)">red</b> when losses are detected.
+              Hull value uses Jita adjusted price — same source as item pricing.
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tab-settings -->
+
+      <!-- ══════════════════════════════════════════════════════════════ -->
+      <!-- SESSION 10 — CARGO PASTE ESTIMATOR TAB                        -->
+      <!-- ══════════════════════════════════════════════════════════════ -->
+      <div id="tab-cargo" style="display:none;">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+
+          <!-- LEFT: Paste Input Panel -->
+          <div class="settings-section" style="display:flex;flex-direction:column;gap:0;">
+            <div class="settings-section-hdr">
+              <span class="settings-section-icon">📦</span>
+              <div>
+                <div class="settings-section-title">CARGO PASTE</div>
+                <div style="font-size:11px;color:var(--dim);">Select items in EVE → Ctrl+C → Paste here</div>
+              </div>
+            </div>
+            <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+              <textarea id="cargo-paste-input"
+                placeholder="Paste EVE cargo here...&#10;&#10;Veldspar&#9;50,000&#10;Scordite&#9;25,000&#10;Tritanium&#9;100,000"
+                style="width:100%;height:180px;background:rgba(0,20,50,0.6);border:1px solid var(--border);
+                  border-radius:8px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:12px;
+                  padding:10px 12px;resize:vertical;outline:none;line-height:1.5;"
+                oninput="cargoClearResults()"
+              ></textarea>
+
+              <!-- Price mode toggle -->
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11px;color:var(--dim);font-family:'Orbitron',monospace;letter-spacing:1px;">PRICE MODE:</span>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;">
+                  <input type="radio" name="cargo-price-mode" value="sell" checked onchange="cargoUpdateDisplay()"> Jita Sell
+                </label>
+                <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;">
+                  <input type="radio" name="cargo-price-mode" value="buy" onchange="cargoUpdateDisplay()"> Jita Buy
+                </label>
+              </div>
+
+              <!-- Sort toggle -->
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:11px;color:var(--dim);font-family:'Orbitron',monospace;letter-spacing:1px;">SORT BY:</span>
+                <select id="cargo-sort" onchange="cargoUpdateDisplay()"
+                  style="background:rgba(0,20,50,0.8);border:1px solid var(--border);border-radius:6px;
+                    color:var(--text);font-size:11px;padding:3px 8px;">
+                  <option value="value_desc">Highest Value</option>
+                  <option value="value_asc">Lowest Value</option>
+                  <option value="qty_desc">Most Quantity</option>
+                  <option value="qty_asc">Least Quantity</option>
+                  <option value="name_asc">Name A–Z</option>
+                </select>
+              </div>
+
+              <div style="display:flex;gap:8px;">
+                <button onclick="cargoEstimate()"
+                  style="flex:1;background:linear-gradient(135deg,var(--teal),#0099bb);border:none;
+                    border-radius:8px;color:#000;font-family:'Orbitron',monospace;font-size:11px;
+                    font-weight:700;letter-spacing:1px;padding:10px;cursor:pointer;">
+                  ⚡ ESTIMATE VALUE
+                </button>
+                <button onclick="cargoClear()"
+                  style="background:rgba(255,68,85,0.1);border:1px solid rgba(255,68,85,0.3);
+                    border-radius:8px;color:var(--red);font-size:11px;padding:10px 14px;cursor:pointer;">
+                  ✕ CLEAR
+                </button>
+              </div>
+
+              <!-- Loading indicator -->
+              <div id="cargo-loading" style="display:none;text-align:center;padding:8px;
+                font-family:'Orbitron',monospace;font-size:11px;color:var(--teal);letter-spacing:2px;">
+                ⏳ FETCHING JITA PRICES...
+              </div>
+
+              <!-- Error message -->
+              <div id="cargo-error" style="display:none;background:rgba(255,68,85,0.1);
+                border:1px solid rgba(255,68,85,0.3);border-radius:8px;padding:10px;
+                font-size:12px;color:var(--red);"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Total Value + Session Adjust Panel -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+
+            <!-- Total Haul Value Card -->
+            <div class="settings-section" style="flex:0;">
+              <div class="settings-section-hdr">
+                <span class="settings-section-icon">💰</span>
+                <div>
+                  <div class="settings-section-title">HAUL VALUE</div>
+                  <div style="font-size:11px;color:var(--dim);">Live Jita pricing</div>
+                </div>
+                <div id="cargo-resolve-badge" style="margin-left:auto;display:none;
+                  font-size:10px;font-family:'Orbitron',monospace;letter-spacing:1px;color:var(--dim);">
+                </div>
+              </div>
+              <div style="padding:14px 16px;">
+                <!-- Big total display -->
+                <div style="text-align:center;padding:16px 0 8px;">
+                  <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;
+                    color:var(--dim);margin-bottom:6px;" id="cargo-total-label">JITA SELL VALUE</div>
+                  <div id="cargo-total-display"
+                    style="font-family:'Orbitron',monospace;font-size:32px;font-weight:900;
+                      color:var(--teal);text-shadow:0 0 20px rgba(0,212,255,0.4);line-height:1;">
+                    —
+                  </div>
+                  <div id="cargo-total-sub" style="font-size:11px;color:var(--dim);margin-top:4px;"></div>
+                </div>
+
+                <!-- Buy/Sell comparison row — only shown for pro tier -->
+                <div id="cargo-comparison" style="display:none;
+                  grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+                  <div style="background:rgba(0,20,50,0.5);border:1px solid var(--border);
+                    border-radius:8px;padding:10px;text-align:center;">
+                    <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;
+                      color:var(--dim);margin-bottom:4px;">JITA BUY</div>
+                    <div id="cargo-buy-total" style="font-family:'Orbitron',monospace;font-size:14px;
+                      font-weight:700;color:#f0c040;">—</div>
+                  </div>
+                  <div style="background:rgba(0,20,50,0.5);border:1px solid var(--border);
+                    border-radius:8px;padding:10px;text-align:center;">
+                    <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;
+                      color:var(--dim);margin-bottom:4px;">JITA SELL</div>
+                    <div id="cargo-sell-total" style="font-family:'Orbitron',monospace;font-size:14px;
+                      font-weight:700;color:var(--teal);">—</div>
+                  </div>
+                </div>
+
+                <!-- SESSION 10: Price tier nudge — shows for free users after an estimate -->
+                <!-- SESSION 16 TODO: hide this entirely for pro users -->
+                <div id="cargo-pro-nudge" style="display:none;margin-top:8px;
+                  background:rgba(240,192,64,0.06);border:1px solid rgba(240,192,64,0.2);
+                  border-radius:8px;padding:10px 12px;text-align:center;">
+                  <div style="font-size:10px;color:#f0c040;font-family:'Orbitron',monospace;
+                    letter-spacing:1px;margin-bottom:4px;">⚡ USING ADJUSTED PRICE</div>
+                  <div style="font-size:11px;color:var(--dim);line-height:1.5;">
+                    Free tier uses CCP's market estimate.<br/>
+                    <span style="color:#f0c040;">Capsuleer Pro</span> unlocks real Jita order book
+                    — highest buy / lowest sell for accurate haul values.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Manual Session Adjustment Card -->
+            <div class="settings-section" style="flex:1;">
+              <div class="settings-section-hdr">
+                <span class="settings-section-icon">📊</span>
+                <div>
+                  <div class="settings-section-title">SESSION ADJUST</div>
+                  <div style="font-size:11px;color:var(--dim);">Wallet delta + cargo value</div>
+                </div>
+              </div>
+              <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+                <div style="font-size:12px;color:var(--dim);line-height:1.6;">
+                  Stopped session before ESI cache cleared? Paste your cargo above, then click
+                  <strong style="color:var(--teal);">Adjust Session</strong> to get a true ISK estimate.
+                </div>
+
+                <!-- Character select for session adjust -->
+                <select id="cargo-adj-char"
+                  style="background:rgba(0,20,50,0.8);border:1px solid var(--border);border-radius:6px;
+                    color:var(--text);font-size:11px;padding:6px 10px;width:100%;">
+                  <option value="">— Select Character —</option>
+                </select>
+
+                <button id="cargo-adj-btn" onclick="cargoSessionAdjust()" disabled
+                  style="background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.3);
+                    border-radius:8px;color:var(--teal);font-family:'Orbitron',monospace;font-size:11px;
+                    letter-spacing:1px;padding:10px;cursor:pointer;opacity:0.5;">
+                  📊 ADJUST SESSION
+                </button>
+
+                <!-- Session adjust result -->
+                <div id="cargo-adj-result" style="display:none;background:rgba(0,212,255,0.05);
+                  border:1px solid rgba(0,212,255,0.2);border-radius:8px;padding:12px;">
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /right column -->
+        </div><!-- /top grid -->
+
+        <!-- Results Table -->
+        <div id="cargo-results-panel" style="display:none;">
+          <div class="settings-section">
+            <div class="settings-section-hdr">
+              <span class="settings-section-icon">📋</span>
+              <div>
+                <div class="settings-section-title" id="cargo-results-title">ITEM BREAKDOWN</div>
+                <div style="font-size:11px;color:var(--dim);" id="cargo-results-sub"></div>
+              </div>
+            </div>
+            <div style="padding:0 0 8px;">
+              <!-- Table header -->
+              <div style="display:grid;grid-template-columns:1fr 100px 130px 130px;gap:0;
+                padding:8px 16px;border-bottom:1px solid var(--border);
+                font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1.5px;color:var(--dim);">
+                <span>ITEM</span>
+                <span style="text-align:right;">QUANTITY</span>
+                <span style="text-align:right;">UNIT PRICE</span>
+                <span style="text-align:right;">TOTAL VALUE</span>
+              </div>
+              <!-- Table rows filled by JS -->
+              <div id="cargo-results-rows"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unresolved items warning -->
+        <div id="cargo-unresolved-panel" style="display:none;margin-top:12px;
+          background:rgba(240,192,64,0.08);border:1px solid rgba(240,192,64,0.25);
+          border-radius:10px;padding:12px 16px;">
+          <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;
+            color:#f0c040;margin-bottom:6px;">⚠ UNRESOLVED ITEMS</div>
+          <div id="cargo-unresolved-list" style="font-size:12px;color:var(--dim);line-height:1.8;"></div>
+        </div>
+
+      </div><!-- /tab-cargo -->
+
+    </div><!-- /view-fleets inner tabs wrapper -->
+
+    <!-- SINGLE CHAR VIEW -->
+    <div id="view-char">
+      <!-- SESSION 6: Token expired warning — shows only when re-login is needed -->
+      <div id="token-expired-warn" style="display:none;align-items:center;gap:8px;
+        background:rgba(255,68,85,0.1);border:1px solid var(--red);border-radius:8px;
+        padding:10px 16px;margin-bottom:12px;font-size:12px;color:var(--red);">
+      </div>
+
+      <!-- SESSION 6: Idle status bar — shows when session is in slow/very-slow poll mode -->
+      <div id="idle-status-bar" style="display:none;align-items:center;justify-content:space-between;
+        background:rgba(240,192,64,0.08);border:1px solid rgba(240,192,64,0.3);border-radius:8px;
+        padding:8px 14px;margin-bottom:12px;font-size:11px;color:#f0c040;">
+        <span id="idle-status-txt">⏸ Session idle — polling slowed to save API calls</span>
+        <button onclick="manualWake()" style="background:rgba(240,192,64,0.15);border:1px solid rgba(240,192,64,0.4);
+          color:#f0c040;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;
+          padding:4px 10px;border-radius:4px;cursor:pointer;">▶ WAKE</button>
+      </div>
+      <div class="char-hdr">
+        <div class="char-portrait" id="cv-portrait">👨‍🚀</div>
+        <div class="char-col">
+          <div class="cname" id="cv-name">—</div>
+          <div class="cstatus" id="cv-status">Idle</div>
+        </div>
+        <div class="char-btns">
+          <button class="btn-go" id="cv-start" onclick="startCharSession()">▶ START</button>
+          <button class="btn-end" id="cv-stop" onclick="stopCharSession()">■ STOP</button>
+        </div>
+      </div>
+      <div class="cstats">
+        <div class="cstat-card hero"><div class="cslbl">⚡ ISK PER HOUR</div><div class="csval" id="cv-iskhr">—</div><div class="csunit">This character's session</div></div>
+        <div class="cstat-card gold"><div class="cslbl">💰 TOTAL EARNED</div><div class="csval" id="cv-earned">—</div><div class="csunit">ISK this session</div></div>
+        <div class="cstat-card green"><div class="cslbl">⏱ SESSION TIME</div><div class="csval" id="cv-time">—</div><div class="csunit">HH:MM:SS</div></div>
+      </div>
+
+      <!-- SESSION 7: ISK Goal Progress Bar — only visible when a goal is configured in Settings -->
+      <!-- This div is hidden by default; JS shows it when appSettings.iskGoal > 0 -->
+      <div class="isk-goal-bar-wrap" id="isk-goal-wrap" style="display:none">
+        <div class="goal-header">
+          <div class="goal-label">🎯 SESSION GOAL</div>
+          <!-- Shows "X ISK / Y ISK goal" -->
+          <div class="goal-values" id="goal-values">—</div>
+        </div>
+        <div class="goal-track">
+          <!-- Width is set dynamically by JS as a percentage 0–100% -->
+          <div class="goal-fill" id="goal-fill" style="width:0%"></div>
+        </div>
+        <div class="goal-pct" id="goal-pct">0%</div>
+      </div>
+
+    <!-- SESSION 6: Token expired warning bar -->
+      <div id="token-warn-bar" style="display:none;align-items:center;gap:10px;
+        background:rgba(255,68,85,.1);border:1px solid rgba(255,68,85,.4);
+        border-radius:8px;padding:10px 14px;margin-bottom:12px;">
+        <span style="font-size:16px">⚠</span>
+        <div style="flex:1">
+          <div style="font-family:'Orbitron',monospace;font-size:10px;color:#ff4455;letter-spacing:1px">RE-LOGIN REQUIRED</div>
+          <div style="font-size:11px;color:var(--dim);margin-top:2px">EVE SSO token could not be refreshed. Please log out and back in.</div>
+        </div>
+      </div>
+
+      <!-- SESSION 6: Idle status bar -->
+      <div id="idle-status-bar" style="display:none;align-items:center;gap:10px;
+        background:rgba(240,192,64,.07);border:1px solid rgba(240,192,64,.25);
+        border-radius:8px;padding:8px 14px;margin-bottom:12px;">
+        <span style="font-size:14px">⏸</span>
+        <div style="flex:1;font-size:11px;color:var(--dim)" id="idle-status-txt">Idle mode active</div>
+        <button onclick="manualWake()" style="background:rgba(240,192,64,.15);border:1px solid rgba(240,192,64,.4);
+          color:#f0c040;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;
+          padding:4px 10px;border-radius:4px;cursor:pointer;">▶ WAKE</button>
+      </div>
+
+      <!-- SESSION 6: Asset tracking hint bar — shown while session is active -->
+      <div id="asset-hint-bar" style="display:none;align-items:center;gap:10px;
+        background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);
+        border-radius:8px;padding:8px 14px;margin-bottom:12px;">
+        <span style="font-size:14px">⛏</span>
+        <div style="flex:1;font-size:11px;color:var(--dim)">
+          Run for <b style="color:var(--teal)">60 min</b> for full ore · loot · ammo tracking
+        </div>
+        <div style="font-family:'Orbitron',monospace;font-size:10px;color:var(--teal);white-space:nowrap">
+          ASSET CALC IN <span id="asset-cd-val">60m</span>
+        </div>
+      </div>
+      <!-- This panel fills in automatically when STOP is clicked -->
+      <div class="net-profit-panel" id="net-profit-panel" style="display:none">
+        <div class="npp-header">
+          <div class="npp-title">⚖ NET PROFIT BREAKDOWN</div>
+          <div class="npp-badge" id="npp-jita-badge">Jita Estimate</div>
+        </div>
+        <!-- Three summary numbers: Potential ISK | Consumed Value | Net ISK -->
+        <div class="npp-totals">
+          <div class="npp-total">
+            <div class="npp-total-lbl">⛏ POTENTIAL ISK</div>
+            <div class="npp-total-val potential" id="npp-potential">—</div>
+          </div>
+          <div class="npp-total">
+            <div class="npp-total-lbl">💀 CONSUMED</div>
+            <div class="npp-total-val consumed" id="npp-consumed">—</div>
+          </div>
+          <div class="npp-total">
+            <div class="npp-total-lbl">✅ NET ISK</div>
+            <div class="npp-total-val net" id="npp-net">—</div>
+          </div>
+        </div>
+        <!-- Gathered items list -->
+        <div class="npp-section">
+          <div class="npp-section-title">GATHERED</div>
+          <div id="npp-gathered-list">
+            <div class="npp-empty">No items tracked yet — start a session.</div>
+          </div>
+        </div>
+        <!-- Consumed items list -->
+        <div class="npp-section">
+          <div class="npp-section-title">CONSUMED / USED</div>
+          <div id="npp-consumed-list">
+            <div class="npp-empty">No consumed items tracked.</div>
+          </div>
+        </div>
+        <div style="padding:8px 18px 12px;font-size:10px;color:var(--dim);font-style:italic;">
+          ⚠ Jita prices are estimates using ESI adjusted market prices. Actual sale value may vary.
+        </div>
+      </div>
+
+  </div>
+</div>
+
+<!-- ASSIGN FLEET MODAL (shown when 3rd+ char added to unassigned) -->
+<div class="modal-overlay" id="modal-assign">
+  <div class="modal">
+    <h2>ASSIGN PILOT</h2>
+    <p id="modal-assign-msg">Choose where to assign this character.</p>
+    <div class="modal-btns" id="modal-assign-btns"></div>
+  </div>
+</div>
+
+<!-- NEW FLEET MODAL -->
+<div class="modal-overlay" id="modal-new-fleet">
+  <div class="modal">
+    <h2>CREATE NEW FLEET</h2>
+    <div class="modal-field">
+      <label>FLEET NAME</label>
+      <input id="nf-name" type="text" placeholder="Mining Fleet Alpha" maxlength="32"/>
+    </div>
+    <div class="modal-field">
+      <label>ROLE</label>
+      <select id="nf-role">
+        <option>Mining</option><option>Hauling</option>
+        <option>Combat</option><option>Industry</option><option>Mixed</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>COLOR</label>
+      <div class="color-picker" id="nf-colors"></div>
+    </div>
+    <div class="modal-field">
+      <label>NOTES (optional)</label>
+      <textarea id="nf-notes" rows="2" placeholder="e.g. Highsec belt rotation..."></textarea>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px;">
+      <button class="modal-btn primary" style="flex:1" onclick="submitNewFleet()">CREATE FLEET</button>
+      <button class="modal-btn secondary" style="flex:1" onclick="closeModal('modal-new-fleet')">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// PPG EVE TOOLS — Session 6 Frontend (Net Profit Engine)
+// ============================================================
+
+// State
+let allChars    = [];
+let fleetData   = { fleets: [], unassigned: [] };
+let colors      = {};
+let roles       = [];
+let activeCharId = null;
+let viewMode    = 'fleets';
+let dragCharId  = null;
+let selectedColor = 'teal';
+let charTimers  = {};
+let charStarts  = {};
+let pollTimer   = null;
+
+// SESSION 6: Asset countdown state per character
+let assetExpiry     = {}; // { charId: timestamp when ESI cache clears }
+let countdownTimers = {}; // { charId: intervalId }
+
+// ============================================================
+// BOOT
+// ============================================================
+window.addEventListener('DOMContentLoaded', async () => {
+  await loadMeta();
+  await loadAppSettings(); // SESSION 7: load discord/goal/station settings before first render
+  await refresh();
+  pollTimer = setInterval(pollAll, 60000);
+  pollAll();
+  checkForUpdates();
+
+  // Listen for popup character-added messages
+  window.addEventListener('message', async (e) => {
+    if (e.data?.type === 'CHARACTER_ADDED') {
+      await refresh();
+      // Check if character landed in unassigned — prompt assignment
+      if (fleetData.unassigned.includes(e.data.characterId)) {
+        promptAssign(e.data.characterId, e.data.name);
+      }
+    }
+  });
+});
+
+async function loadMeta() {
+  const r = await fetch('/api/meta');
+  const d = await r.json();
+  colors = d.colors; roles = d.roles;
+  buildColorPicker();
+}
+
+async function refresh() {
+  const [charRes, fleetRes, combinedRes] = await Promise.all([
+    fetch('/api/characters'),
+    fetch('/api/fleets'),
+    fetch('/api/stats/combined')
+  ]);
+  const charData    = await charRes.json();
+  fleetData         = await fleetRes.json();
+  const combined    = await combinedRes.json();
+
+  allChars = charData.characters || [];
+  renderSidebar();
+  updateHeader(combined);
+
+  if (allChars.length === 0) { showView('login'); return; }
+  if (viewMode === 'fleets') renderFleets(combined, fleetData);
+  if (viewMode === 'char' && activeCharId) refreshCharView(activeCharId);
+}
+
+async function pollAll() {
+  await refresh();
+}
+
+// ============================================================
+// VIEWS
+// ============================================================
+function showView(v) {
+  viewMode = v;
+  document.getElementById('view-login').style.display  = v === 'login'  ? 'flex' : 'none';
+  document.getElementById('view-fleets').style.display = v === 'fleets' ? 'block' : 'none';
+  document.getElementById('view-char').style.display   = v === 'char'   ? 'block' : 'none';
+}
+
+function showFleets() {
+  activeCharId = null;
+  showView('fleets');
+  renderSidebar();
+  refresh();
+}
+
+function showChar(charId) {
+  activeCharId = charId;
+  showView('char');
+  renderSidebar();
+  refreshCharView(charId);
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function renderSidebar() {
+  const container = document.getElementById('sb-chars');
+  container.innerHTML = '';
+  const div = document.getElementById('sb-div');
+  const add = document.getElementById('sb-add');
+  const all = document.getElementById('sb-all');
+
+  if (allChars.length === 0) {
+    div.style.display = 'none'; add.style.display = 'none';
+    all.classList.add('active'); return;
+  }
+  div.style.display = 'block'; add.style.display = 'flex';
+  all.classList.toggle('active', activeCharId === null);
+
+  allChars.forEach(c => {
+    const btn = document.createElement('div');
+    btn.className = `sb-btn ${activeCharId === c.id ? 'active' : ''}`;
+    btn.title = c.name;
+    btn.onclick = () => showChar(c.id);
+    const inner = c.portrait ? `<img src="${c.portrait}" alt="${c.name}"/>` : `<div class="placeholder">👨‍🚀</div>`;
+    btn.innerHTML = `${inner}<div class="sdot ${c.sessionActive ? 'live' : ''}"></div>`;
+    container.appendChild(btn);
+  });
+}
+
+// ============================================================
+// HEADER
+// ============================================================
+function updateHeader(combined) {
+  const active = combined?.characterCount || 0;
+  document.getElementById('hdr-dot').className = `dot ${active > 0 ? 'live' : ''}`;
+  document.getElementById('hdr-text').textContent = allChars.length === 0
+    ? 'No characters'
+    : active > 0 ? `${active} active session${active > 1 ? 's' : ''}` : `${allChars.length} pilot${allChars.length > 1 ? 's' : ''} ready`;
+  document.getElementById('btn-logout-all').style.display = allChars.length > 0 ? 'block' : 'none';
+
+  if (window.electronAPI && active > 0) {
+    window.electronAPI.updateTrayTooltip(formatISK(combined.totalIskPerHour) + '/hr');
+  }
+}
+
+// ============================================================
+// FLEET OVERVIEW RENDER
+// ============================================================
+function renderFleets(combined, data) {
+  // Combined band
+  document.getElementById('cb-iskhr').textContent  = formatISK(combined.totalIskPerHour) + '/hr';
+  document.getElementById('cb-earned').textContent = formatISK(combined.totalIskEarned);
+  document.getElementById('cb-pilots').textContent = combined.characterCount;
+
+  // Fleet cards
+  const grid = document.getElementById('fleet-grid');
+  grid.innerHTML = '';
+  (data.fleets || []).forEach(fleet => renderFleetCard(fleet, grid));
+
+  // Unassigned pool
+  const unassignedIds = data.unassigned || [];
+  const pool = document.getElementById('unassigned-pool');
+  const sec  = document.getElementById('unassigned-section');
+  sec.style.display = unassignedIds.length > 0 ? 'block' : 'none';
+  pool.innerHTML = unassignedIds.length === 0
+    ? '<span class="unassigned-hint">Drag characters here to unassign</span>' : '';
+
+  unassignedIds.forEach(charId => {
+    const char = allChars.find(c => c.id === charId);
+    if (char) pool.appendChild(buildMemberChip(char, 'unassigned', false));
+  });
+}
+
+function renderFleetCard(fleet, container) {
+  const color  = colors[fleet.color] || colors.teal;
+  const stats  = fleet.stats || {};
+  const locked = fleet.locked;
+
+  const card = document.createElement('div');
+  card.className = 'fleet-card';
+  card.dataset.fleetId = fleet.id;
+
+  // Drop zone events
+  card.addEventListener('dragover',  e => onDragOver(e, fleet.id));
+  card.addEventListener('drop',      e => onDrop(e, fleet.id));
+  card.addEventListener('dragleave', e => onDragLeave(e));
+
+  // Role badge styling
+  const roleColors = { Mining:'#00d4ff', Hauling:'#f0c040', Combat:'#ff4455', Industry:'#00ff88', Mixed:'#bb66ff' };
+  const rc = roleColors[fleet.role] || '#00d4ff';
+
+  const obsUrl = `${window.location.origin}/overlay.html?clientId=${fleet.id}&mode=combined`;
+
+  card.innerHTML = `
+    <div class="fleet-accent" style="background:${color.hex};box-shadow:0 0 8px ${color.hex}44;"></div>
+    <div class="fleet-card-header">
+      <div class="fleet-color-dot" style="background:${color.hex};box-shadow:0 0 6px ${color.hex}88;"></div>
+      <div class="fleet-name-wrap">
+        <div class="fleet-name ${locked ? 'locked' : ''}"
+          contenteditable="${locked ? 'false' : 'true'}"
+          data-fleet-id="${fleet.id}"
+          onblur="saveFleetName(this)"
+          onkeydown="if(event.key==='Enter'){this.blur();return false;}"
+        >${escHtml(fleet.name)}</div>
+        <div class="fleet-role-badge" style="color:${rc};border-color:${rc}44;background:${rc}11;">
+          ${getRoleIcon(fleet.role)} ${fleet.role.toUpperCase()}
+        </div>
+      </div>
+      <div class="fleet-actions-row">
+        <button class="btn-lock ${locked ? 'locked' : ''}" title="${locked ? 'Unlock fleet' : 'Lock fleet'}"
+          onclick="toggleLock('${fleet.id}')">
+          ${locked ? '🔒' : '🔓'}
+        </button>
+        ${!locked ? `<button class="btn-del-fleet" title="Delete fleet" onclick="deleteFleet('${fleet.id}')">✕</button>` : ''}
+      </div>
+    </div>
+
+    <div class="fleet-stats">
+      <div class="fleet-stat">
+        <div class="fleet-stat-val" style="color:${color.hex}">${formatISK(stats.totalIskPerHour || 0)}/hr</div>
+        <div class="fleet-stat-lbl">ISK/HR</div>
+      </div>
+      <div class="fleet-stat-divider"></div>
+      <div class="fleet-stat">
+        <div class="fleet-stat-val" style="color:var(--gold)">${formatISK(stats.totalIskEarned || 0)}</div>
+        <div class="fleet-stat-lbl">EARNED</div>
+      </div>
+      <div class="fleet-stat-divider"></div>
+      <div class="fleet-stat">
+        <div class="fleet-stat-val" style="color:var(--green)">${stats.activeCount || 0}</div>
+        <div class="fleet-stat-lbl">ACTIVE</div>
+      </div>
+    </div>
+
+    <div class="fleet-notes-wrap">
+      <textarea class="fleet-notes" placeholder="Fleet notes..." ${locked ? 'readonly' : ''}
+        onblur="saveFleetNotes(this,'${fleet.id}')"
+      >${escHtml(fleet.notes || '')}</textarea>
+    </div>
+
+    <div class="fleet-members">
+      <div class="fleet-members-label">PILOTS</div>
+      <div class="members-row" id="members-${fleet.id}"></div>
+    </div>
+
+    <div class="fleet-overlay">
+      <div class="fleet-obs-label">OBS</div>
+      <input class="fleet-obs-url" readonly value="${obsUrl}" id="obs-${fleet.id}"/>
+      <button class="btn-obs-copy" id="obsbtn-${fleet.id}" onclick="copyObs('${fleet.id}')">COPY</button>
+    </div>
+  `;
+
+  container.appendChild(card);
+
+  // Render member chips
+  const membersRow = card.querySelector(`#members-${fleet.id}`);
+  (fleet.memberIds || []).forEach(charId => {
+    const char = allChars.find(c => c.id === charId);
+    if (char) membersRow.appendChild(buildMemberChip(char, fleet.id, locked));
+  });
+}
+
+// ============================================================
+// MEMBER CHIP
+// ============================================================
+function buildMemberChip(char, fleetId, locked) {
+  const chip = document.createElement('div');
+  chip.className = `member-chip ${locked ? 'locked-chip' : ''}`;
+  chip.dataset.charId = char.id;
+  chip.dataset.fromFleet = fleetId;
+
+  if (!locked) {
+    chip.draggable = true;
+    chip.addEventListener('dragstart', e => { dragCharId = char.id; chip.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+    chip.addEventListener('dragend',   () => { dragCharId = null; chip.classList.remove('dragging'); clearDropHighlights(); });
+  }
+
+  chip.innerHTML = `
+    <div class="chip-portrait">${char.portrait ? `<img src="${char.portrait}"/>` : '👨‍🚀'}</div>
+    <span class="chip-name">${escHtml(char.name)}</span>
+    <div class="chip-dot ${char.sessionActive ? 'live' : ''}"></div>
+    ${!locked ? `<div class="chip-remove" onclick="removeChar('${char.id}')" title="Remove character">✕</div>` : ''}
+  `;
+  return chip;
+}
+
+// ============================================================
+// DRAG AND DROP
+// ============================================================
+function onDragOver(e, fleetId) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  // Highlight drop zone
+  const el = fleetId === 'unassigned'
+    ? document.getElementById('unassigned-pool')
+    : document.querySelector(`[data-fleet-id="${fleetId}"]`);
+  if (el) el.classList.add('drag-over');
+  const row = document.getElementById(`members-${fleetId}`);
+  if (row) row.classList.add('droppable');
+}
+
+function onDragLeave(e) {
+  clearDropHighlights();
+}
+
+function clearDropHighlights() {
+  document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+  document.querySelectorAll('.droppable').forEach(el => el.classList.remove('droppable'));
+}
+
+async function onDrop(e, targetFleetId) {
+  e.preventDefault();
+  clearDropHighlights();
+  if (!dragCharId) return;
+
+  try {
+    const res = await fetch('/api/fleets/assign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ characterId: dragCharId, fleetId: targetFleetId })
+    });
+    const data = await res.json();
+    if (data.error) { alert(data.error); return; }
+    await refresh();
+  } catch (e) { console.error('Drop failed', e); }
+}
+
+// ============================================================
+// FLEET EDIT ACTIONS
+// ============================================================
+async function saveFleetName(el) {
+  const fleetId = el.dataset.fleetId;
+  const name = el.textContent.trim();
+  if (!name) return;
+  await fetch(`/api/fleets/${fleetId}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name })
+  });
+}
+
+async function saveFleetNotes(el, fleetId) {
+  await fetch(`/api/fleets/${fleetId}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ notes: el.value })
+  });
+}
+
+async function toggleLock(fleetId) {
+  await fetch(`/api/fleets/${fleetId}/lock`, { method: 'POST' });
+  await refresh();
+}
+
+async function deleteFleet(fleetId) {
+  if (!confirm('Delete this fleet? Members will move to unassigned.')) return;
+  await fetch(`/api/fleets/${fleetId}`, { method: 'DELETE' });
+  await refresh();
+}
+
+function copyObs(fleetId) {
+  const url = document.getElementById(`obs-${fleetId}`).value;
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById(`obsbtn-${fleetId}`);
+    btn.textContent = '✓ COPIED'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ============================================================
+// NEW FLEET MODAL
+// ============================================================
+function buildColorPicker() {
+  const picker = document.getElementById('nf-colors');
+  picker.innerHTML = '';
+  selectedColor = 'teal';
+  Object.entries(colors).forEach(([key, col]) => {
+    const sw = document.createElement('div');
+    sw.className = `color-swatch ${key === 'teal' ? 'selected' : ''}`;
+    sw.style.background = col.hex;
+    sw.title = col.name;
+    sw.onclick = () => {
+      selectedColor = key;
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      sw.classList.add('selected');
+    };
+    picker.appendChild(sw);
+  });
+}
+
+function openNewFleetModal() {
+  document.getElementById('nf-name').value = '';
+  document.getElementById('nf-notes').value = '';
+  document.getElementById('nf-role').value = 'Mining';
+  buildColorPicker();
+  openModal('modal-new-fleet');
+}
+
+async function submitNewFleet() {
+  const name = document.getElementById('nf-name').value.trim() || `Fleet ${(fleetData.fleets?.length || 0) + 1}`;
+  const role  = document.getElementById('nf-role').value;
+  const notes = document.getElementById('nf-notes').value;
+  await fetch('/api/fleets', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, color: selectedColor, role, notes })
+  });
+  closeModal('modal-new-fleet');
+  await refresh();
+}
+
+// ============================================================
+// ASSIGN MODAL (when new char goes to unassigned)
+// ============================================================
+function promptAssign(charId, charName) {
+  document.getElementById('modal-assign-msg').textContent =
+    `Where should "${charName}" be assigned?`;
+
+  const btns = document.getElementById('modal-assign-btns');
+  btns.innerHTML = '';
+
+  // Existing fleets
+  (fleetData.fleets || []).forEach(fleet => {
+    if (fleet.locked) return;
+    const b = document.createElement('button');
+    b.className = 'modal-btn primary';
+    b.textContent = `Add to ${fleet.name}`;
+    b.onclick = async () => {
+      await fetch('/api/fleets/assign', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ characterId: charId, fleetId: fleet.id })
+      });
+      closeModal('modal-assign');
+      await refresh();
+    };
+    btns.appendChild(b);
+  });
+
+  // Create new fleet
+  const newBtn = document.createElement('button');
+  newBtn.className = 'modal-btn primary';
+  newBtn.textContent = '+ Create New Fleet';
+  newBtn.onclick = () => { closeModal('modal-assign'); openNewFleetModal(); };
+  btns.appendChild(newBtn);
+
+  // Leave unassigned
+  const leaveBtn = document.createElement('button');
+  leaveBtn.className = 'modal-btn secondary';
+  leaveBtn.textContent = 'Leave Unassigned';
+  leaveBtn.onclick = () => closeModal('modal-assign');
+  btns.appendChild(leaveBtn);
+
+  openModal('modal-assign');
+}
+
+// ============================================================
+// CHARACTER MANAGEMENT
+// ============================================================
+function addCharacter() {
+  const w = 520, h = 620;
+  const left = (screen.width - w) / 2, top = (screen.height - h) / 2;
+  window.open('/auth/eve?popup=true', 'EVE SSO', `width=${w},height=${h},left=${left},top=${top},resizable=no`);
+}
+
+async function removeChar(charId) {
+  await fetch(`/api/characters/${charId}/remove`, { method: 'POST' });
+  if (charTimers[charId]) { clearInterval(charTimers[charId]); delete charTimers[charId]; }
+  delete charStarts[charId];
+  if (activeCharId === charId) { activeCharId = null; showFleets(); }
+  await refresh();
+}
+
+async function logoutAll() {
+  if (!confirm('Log out all characters?')) return;
+  await fetch('/api/logout/all', { method: 'POST' });
+  Object.values(charTimers).forEach(clearInterval);
+  charTimers = {}; charStarts = {}; activeCharId = null; allChars = [];
+  renderSidebar(); showView('login');
+}
+
+// ============================================================
+// SINGLE CHAR VIEW
+// ============================================================
+async function refreshCharView(charId) {
+  const char = allChars.find(c => c.id === charId);
+  if (!char) return;
+  const portraitEl = document.getElementById('cv-portrait');
+  portraitEl.innerHTML = char.portrait ? `<img src="${char.portrait}"/>` : '👨‍🚀';
+  document.getElementById('cv-name').textContent = char.name;
+  updateCharButtons(char.sessionActive);
+  // SESSION 6: always check token/idle status when viewing a character
+  checkTokenStatus(charId);
+  if (char.sessionActive) {
+    const r = await fetch(`/api/characters/${charId}/stats`);
+    const s = await r.json();
+    if (s.active) {
+      document.getElementById('cv-iskhr').textContent  = formatISK(s.iskPerHour) + '/hr';
+      document.getElementById('cv-earned').textContent = formatISK(s.iskEarned);
+      if (!charStarts[charId]) { charStarts[charId] = Date.now() - s.elapsedMs; startTimer(charId); }
+      // SESSION 7: update ISK goal bar every refresh with current earned amount
+      updateIskGoalBar(s.iskEarned);
+      // Restore countdown if session was already running when we navigate to this char
+      if (!countdownTimers[charId] && !assetExpiry[charId]) {
+        assetExpiry[charId] = charStarts[charId] + (60 * 60 * 1000);
+        startAssetCountdown(charId);
+        showAssetHint(true);
+      }
+    }
+  }
+}
+
+async function manualWake() {
+  if (!activeCharId) return;
+  await fetch(`/api/characters/${activeCharId}/wake`, { method: 'POST' });
+  document.getElementById('idle-status-bar').style.display = 'none';
+}
+
+function startTimer(charId) {
+  if (charTimers[charId]) clearInterval(charTimers[charId]);
+  charTimers[charId] = setInterval(() => {
+    if (activeCharId === charId && charStarts[charId]) {
+      document.getElementById('cv-time').textContent = formatTime(Date.now() - charStarts[charId]);
+    }
+  }, 1000);
+}
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ============================================================
+// SESSION 7 — SETTINGS STATE
+// ============================================================
+// Loaded once at boot from /api/settings, then kept in memory.
+// Used by: ISK goal bar, Discord webhook, station list UI.
+let appSettings = { discordWebhook: '', iskGoal: 0, trackedStations: [], discordRoleId: '' };
+
+async function loadAppSettings() {
+  try {
+    const r = await fetch('/api/settings');
+    appSettings = await r.json();
+    // Populate settings inputs with saved values
+    const discordInput = document.getElementById('cfg-discord');
+    const goalInput    = document.getElementById('cfg-iskgoal');
+    // SESSION 8: populate the Discord role ID field
+    const roleInput    = document.getElementById('cfg-discord-role');
+    if (discordInput) discordInput.value = appSettings.discordWebhook  || '';
+    if (goalInput)    goalInput.value    = appSettings.iskGoal > 0 ? appSettings.iskGoal : '';
+    if (roleInput)    roleInput.value    = appSettings.discordRoleId   || '';
+    renderStationList();
+  } catch (e) {
+    console.warn('[Settings] Could not load:', e);
+  }
+}
+
+// ── Save all settings fields to server ──
+async function saveSettings() {
+  const discordWebhook  = (document.getElementById('cfg-discord')?.value       || '').trim();
+  const iskGoalRaw      =  document.getElementById('cfg-iskgoal')?.value        || '0';
+  const iskGoal         = parseInt(iskGoalRaw) || 0;
+  // SESSION 8: read the Discord role ID field (numeric string — keep as string)
+  const discordRoleId   = (document.getElementById('cfg-discord-role')?.value  || '').trim();
+
+  // Collect station IDs from input fields
+  const stationInputs = document.querySelectorAll('.station-id-input');
+  const trackedStations = [];
+  stationInputs.forEach(inp => {
+    const v = parseInt(inp.value.trim());
+    if (v && v > 0) trackedStations.push(v);
+  });
+
+  try {
+    const r = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      // SESSION 8: discordRoleId included in save payload
+      body: JSON.stringify({ discordWebhook, iskGoal, trackedStations, discordRoleId })
+    });
+    const d = await r.json();
+    if (d.success) {
+      appSettings = d.settings;
+      // Flash all "Saved" messages
+      ['discord-saved','goal-saved','station-saved'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2500); }
+      });
+    }
+  } catch (e) {
+    console.error('[Settings] Save failed:', e);
+  }
+}
+
+// ── Send a test Discord post to confirm the webhook works ──
+async function testDiscord() {
+  const url = (document.getElementById('cfg-discord')?.value || '').trim();
+  if (!url.startsWith('https://discord.com/api/webhooks/')) {
+    alert('Please enter a valid Discord webhook URL first (must start with https://discord.com/api/webhooks/)');
+    return;
+  }
+  // Save first so the server uses the current URL
+  await saveSettings();
+
+  const payload = {
+    username: 'PPG EVE Tools',
+    embeds: [{
+      title: '✅ PPG EVE Tools — Test Post',
+      description: 'Your Discord webhook is working! Session summaries will appear here when you stop a session.',
+      color: 54527, // PPG teal
+      footer: { text: 'PPG EVE Tools · playpointgames.com' }
+    }]
+  };
+  try {
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (r.ok) alert('✅ Test post sent! Check your Discord channel.');
+    else      alert('❌ Webhook returned an error. Double-check the URL.');
+  } catch (e) {
+    alert('❌ Could not reach Discord. Check the URL and your internet connection.');
+  }
+}
+
+// ============================================================
+// SESSION 7 — STATION PICKER UI
+// ============================================================
+// Renders up to 3 extra station entry rows from appSettings.trackedStations.
+// Each row has a numeric input for the station ID and resolves the name on blur.
+
+function renderStationList() {
+  const list = document.getElementById('station-list');
+  const addBtn = document.getElementById('btn-add-station');
+  if (!list) return;
+  list.innerHTML = '';
+
+  const stations = appSettings.trackedStations || [];
+  stations.forEach((stationId, idx) => {
+    list.appendChild(buildStationEntry(stationId, idx));
+  });
+
+  // Hide Add button once 3 extra stations are configured (max supported)
+  if (addBtn) addBtn.style.display = stations.length >= 3 ? 'none' : 'block';
+}
+
+function addStationEntry() {
+  // Don't exceed 3 extra stations
+  const current = document.querySelectorAll('.station-id-input').length;
+  if (current >= 3) return;
+
+  const list = document.getElementById('station-list');
+  list.appendChild(buildStationEntry(0, current));
+
+  // Hide Add button after reaching 3
+  const addBtn = document.getElementById('btn-add-station');
+  if (addBtn && current + 1 >= 3) addBtn.style.display = 'none';
+}
+
+function buildStationEntry(stationId, idx) {
+  const entry = document.createElement('div');
+  entry.className = 'station-entry';
+  entry.dataset.idx = idx;
+
+  // Station label, text input, resolved name display, remove button
+  entry.innerHTML = `
+    <div class="station-entry-label">Station ${idx + 1}</div>
+    <input class="station-id-input" type="number" min="0"
+      placeholder="Station ID (e.g. 60003760)"
+      value="${stationId > 0 ? stationId : ''}"
+      onblur="resolveStationName(this, ${idx})"/>
+    <span class="station-entry-name" id="sname-${idx}"></span>
+    <button class="btn-station-remove" onclick="removeStationEntry(${idx})" title="Remove">✕</button>
+  `;
+
+  // If we already have a valid ID, resolve its name immediately
+  if (stationId > 0) {
+    setTimeout(() => {
+      const inp = entry.querySelector('.station-id-input');
+      if (inp) resolveStationName(inp, idx);
+    }, 100);
+  }
+
+  return entry;
+}
+
+function removeStationEntry(idx) {
+  // Remove from DOM then re-render cleanly
+  const entries = [...document.querySelectorAll('.station-entry')];
+  const target = entries.find(e => parseInt(e.dataset.idx) === idx);
+  if (target) target.remove();
+  // Re-index remaining entries
+  document.querySelectorAll('.station-entry').forEach((e, i) => {
+    e.dataset.idx = i;
+    const lbl = e.querySelector('.station-entry-label');
+    if (lbl) lbl.textContent = `Station ${i + 1}`;
+  });
+  // Show Add button again
+  const addBtn = document.getElementById('btn-add-station');
+  if (addBtn) addBtn.style.display = 'block';
+}
+
+async function resolveStationName(input, idx) {
+  // Look up station name from ESI and display it next to the input
+  const id = parseInt(input.value.trim());
+  const nameEl = document.getElementById(`sname-${idx}`);
+  if (!nameEl) return;
+  if (!id || id <= 0) { nameEl.textContent = ''; return; }
+
+  nameEl.textContent = '…';
+  try {
+    const r = await fetch(`/api/stations/resolve?ids=${id}`);
+    const d = await r.json();
+    const station = (d.stations || [])[0];
+    nameEl.textContent = station ? station.name : `Location ${id}`;
+  } catch (e) {
+    nameEl.textContent = `ID: ${id}`;
+  }
+}
+
+// ============================================================
+// SESSION 7 — ISK GOAL PROGRESS BAR
+// ============================================================
+// Called every time the char view stats update.
+// Shows/hides the bar and updates fill width based on current ISK earned vs goal.
+
+function updateIskGoalBar(iskEarned) {
+  const wrap   = document.getElementById('isk-goal-wrap');
+  const fill   = document.getElementById('goal-fill');
+  const pctEl  = document.getElementById('goal-pct');
+  const valEl  = document.getElementById('goal-values');
+  if (!wrap) return;
+
+  const goal = appSettings.iskGoal || 0;
+  if (goal <= 0) {
+    // No goal set — hide the bar entirely
+    wrap.style.display = 'none';
+    return;
+  }
+
+  wrap.style.display = 'block';
+  const earned = iskEarned || 0;
+  const pct    = Math.min(100, Math.round((earned / goal) * 100));
+  const done   = pct >= 100;
+
+  // Update fill bar width
+  fill.style.width = pct + '%';
+  fill.className   = `goal-fill ${done ? 'done' : ''}`;
+
+  // Update text displays
+  pctEl.textContent = pct + '%';
+  pctEl.className   = `goal-pct ${done ? 'done' : ''}`;
+  valEl.innerHTML   = `<span>${formatISK(earned)}</span> / ${formatISK(goal)} ISK goal`;
+}
+
+// ============================================================
+// SESSION 5/6 - TABS  (SESSION 7: adds 'settings' | SESSION 10: adds 'cargo')
+// ============================================================
+function switchTab(tab) {
+  document.getElementById('tab-fleets').style.display   = tab === 'fleets'   ? 'block' : 'none';
+  document.getElementById('tab-history').style.display  = tab === 'history'  ? 'block' : 'none';
+  document.getElementById('tab-settings').style.display = tab === 'settings' ? 'block' : 'none';
+  // SESSION 10: show/hide cargo tab
+  document.getElementById('tab-cargo').style.display    = tab === 'cargo'    ? 'block' : 'none';
+
+  document.getElementById('tab-btn-fleets').classList.toggle('active',   tab === 'fleets');
+  document.getElementById('tab-btn-history').classList.toggle('active',  tab === 'history');
+  document.getElementById('tab-btn-settings').classList.toggle('active', tab === 'settings');
+  // SESSION 10: highlight cargo tab button
+  document.getElementById('tab-btn-cargo').classList.toggle('active',    tab === 'cargo');
+
+  if (tab === 'history')  loadHistory();
+  if (tab === 'settings') loadAppSettings(); // Re-sync settings UI when opened
+  if (tab === 'cargo')    cargoTabOpened();  // SESSION 10: populate character list
+}
+
+// ============================================================
+// SESSION 5/6 - HISTORY
+// ============================================================
+async function loadHistory() {
+  try {
+    const r = await fetch('/api/history?limit=200');
+    const d = await r.json();
+    const sessions = d.history || [];
+
+    // ── Build summary stats from raw session list ──
+    const allTimeTotal = sessions.reduce((sum, s) => sum + (s.iskEarned || 0), 0);
+    document.getElementById('hist-alltime').textContent  = formatISK(allTimeTotal);
+    document.getElementById('hist-count').textContent    = d.total || sessions.length;
+
+    // Build per-character map
+    const byChar = {};
+    sessions.forEach(s => {
+      if (!byChar[s.characterId]) {
+        byChar[s.characterId] = { name: s.characterName, totalIsk: 0, sessionCount: 0 };
+      }
+      byChar[s.characterId].totalIsk    += s.iskEarned || 0;
+      byChar[s.characterId].sessionCount += 1;
+    });
+    document.getElementById('hist-chars-count').textContent = Object.keys(byChar).length;
+
+    // Best session
+    let best = 0;
+    sessions.forEach(s => { if ((s.iskEarned || 0) > best) best = s.iskEarned; });
+    document.getElementById('hist-best').textContent = best > 0 ? formatISK(best) : '—';
+
+    // ── Per-character breakdown table ──
+    const charRows = document.getElementById('hist-char-rows');
+    charRows.innerHTML = '';
+    const charTable = document.getElementById('hist-char-table');
+    const charEntries = Object.values(byChar);
+    if (charEntries.length > 0) {
+      charTable.style.display = 'block';
+      charEntries.sort((a, b) => b.totalIsk - a.totalIsk).forEach(c => {
+        const avg = c.sessionCount > 0 ? c.totalIsk / c.sessionCount : 0;
+        const row = document.createElement('div');
+        row.className = 'hist-table-row';
+        row.innerHTML = `
+          <span class="hist-char-name">${escHtml(c.name)}</span>
+          <span class="hist-char-isk">${formatISK(c.totalIsk)}</span>
+          <span class="hist-char-count">${c.sessionCount}</span>
+          <span class="hist-char-avg">${formatISK(avg)}</span>
+        `;
+        charRows.appendChild(row);
+      });
+    } else {
+      charTable.style.display = 'none';
+    }
+
+    // ── Session log — SESSION 6: added Net ISK + Potential ISK columns + expandable rows ──
+    const logRows = document.getElementById('hist-log-rows');
+    logRows.innerHTML = '';
+    if (sessions.length === 0) {
+      logRows.innerHTML = '<div class="hist-empty">No sessions recorded yet.<br/>Start a session and stop it to begin logging history.</div>';
+    } else {
+      // Update column header to reflect new columns
+      const head = document.querySelector('.hist-log-head');
+      if (head) head.innerHTML = '<span>DATE / TIME</span><span>CHARACTER</span><span>WALLET ISK</span><span>POTENTIAL ISK</span><span>DURATION</span><span>TYPE</span>';
+
+      sessions.forEach(s => {
+        const dt = new Date(s.startTime);
+        const dateStr = dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const dur = formatTime(s.durationMs || 0);
+        const isShort = (s.durationMs || 0) < 60 * 60 * 1000;
+        const hasItems = (s.gatheredItems?.length > 0) || (s.consumedItems?.length > 0);
+        const iskClass = (s.iskEarned || 0) < 0 ? 'hist-log-isk negative' : 'hist-log-isk';
+
+        // SESSION 8: detect loss events — show red badge in type column + red row tint
+        const hasLosses  = (s.lossEvents?.length > 0);
+        const lossCount  = s.lossEvents?.length || 0;
+        const lossLabel  = hasLosses ? `<span style="color:var(--red);font-size:9px;font-weight:700;letter-spacing:.5px">🚨 LOSS ×${lossCount}</span>` : '';
+
+        const typeLabel  = s.demoMode
+          ? 'DEMO'
+          : isShort
+            ? '<span style="color:#f0c040;font-size:9px">⚠ SHORT</span>'
+            : `LIVE ${lossLabel}`;
+        const potentialStr = hasItems
+          ? `<span class="hist-log-potential">${formatISK(s.potentialIsk || 0)}</span>`
+          : `<span style="color:var(--dim);font-size:10px">—</span>`;
+
+        // Main row — clickable to expand item detail
+        const rowId    = `hist-row-${s.id}`;
+        const detailId = `hist-detail-${s.id}`;
+        const row = document.createElement('div');
+        row.className = 'hist-log-row';
+        // SESSION 8: add a red left-border tint to rows that had a ship loss
+        if (hasLosses) row.style.cssText = 'border-left:3px solid var(--red);background:rgba(255,68,85,0.04);';
+        row.id = rowId;
+        row.onclick = () => toggleHistDetail(s.id);
+        row.innerHTML = `
+          <span class="hist-log-date">${dateStr}</span>
+          <span class="hist-log-char">${escHtml(s.characterName)}</span>
+          <span class="${iskClass}">${formatISK(s.iskEarned || 0)}</span>
+          ${potentialStr}
+          <span class="hist-log-dur">${dur}</span>
+          <span style="font-size:10px">${typeLabel}</span>`;
+        logRows.appendChild(row);
+
+        // Expandable detail row for gathered/consumed items + SESSION 8 losses
+        const hasDetail = hasItems || hasLosses;
+        if (hasDetail) {
+          const detail = document.createElement('div');
+          detail.className = 'hist-item-detail';
+          detail.id = detailId;
+          const gItems = (s.gatheredItems || []).map(i =>
+            `<div class="hist-detail-item"><span class="hist-detail-item-name">${escHtml(i.name)} ×${i.qty.toLocaleString()}</span><span class="hist-detail-item-isk pos">+${formatISK(i.totalIsk)}</span></div>`
+          ).join('') || '<div class="hist-detail-none">None tracked</div>';
+          const cItems = (s.consumedItems || []).map(i =>
+            `<div class="hist-detail-item"><span class="hist-detail-item-name">${escHtml(i.name)} ×${i.qty.toLocaleString()}</span><span class="hist-detail-item-isk neg">-${formatISK(i.totalIsk)}</span></div>`
+          ).join('') || '<div class="hist-detail-none">None tracked</div>';
+
+          // SESSION 8: render ship loss events in the detail panel
+          const lossSection = hasLosses
+            ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,68,85,0.25);">
+                <div class="hist-detail-title" style="color:var(--red);">🚨 SHIP LOSSES</div>
+                ${(s.lossEvents || []).map(l => `
+                  <div class="hist-detail-item">
+                    <span class="hist-detail-item-name">💀 ${escHtml(l.shipName)}</span>
+                    <span class="hist-detail-item-isk neg">-${formatISK(l.hullValue || 0)} hull</span>
+                  </div>`).join('')}
+                <div style="font-size:10px;color:var(--dim);margin-top:4px;">
+                  Total lost: <b style="color:var(--red)">${formatISK(s.totalLossValue || 0)} ISK</b> — already deducted from Net ISK
+                </div>
+              </div>`
+            : '';
+
+          detail.innerHTML = `<div class="hist-detail-cols">
+            <div><div class="hist-detail-title">⛏ GATHERED</div>${gItems}</div>
+            <div><div class="hist-detail-title">💀 CONSUMED</div>${cItems}</div>
+          </div>${lossSection}`;
+          logRows.appendChild(detail);
+        }
+      });
+    }
+  } catch (e) {
+    console.error('[History] Load failed:', e);
+  }
+}
+
+// Toggle expandable item detail row in history log
+function toggleHistDetail(sessionId) {
+  const detail = document.getElementById(`hist-detail-${sessionId}`);
+  const row    = document.getElementById(`hist-row-${sessionId}`);
+  if (!detail) return;
+  const isOpen = detail.classList.toggle('open');
+  if (row) row.classList.toggle('expanded', isOpen);
+}
+
+async function clearHistory() {
+  if (!confirm('Clear all session history? This cannot be undone.')) return;
+  await fetch('/api/history', { method: 'DELETE' });
+  loadHistory();
+}
+
+// ============================================================
+// SESSION 5/6 - AUTO-UPDATER
+// ============================================================
+async function checkForUpdates() {
+  try {
+    const r = await fetch('/api/update/check');
+    const d = await r.json();
+    if (d.updateAvailable && d.downloadUrl) {
+      const badge = document.getElementById('update-badge');
+      badge.href = d.downloadUrl;
+      badge.title = `v${d.latest} is available (you have v${d.current})`;
+      badge.textContent = `⬆ v${d.latest} AVAILABLE`;
+      badge.classList.add('visible');
+    }
+  } catch (e) {
+    // silently ignore — GITHUB_REPO not set or offline
+  }
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getRoleIcon(role) {
+  return { Mining:'⛏', Hauling:'🚚', Combat:'⚔', Industry:'🏭', Mixed:'◈' }[role] || '◈';
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatISK(isk) {
+  if (!isk || isNaN(isk)) return '0';
+  const abs = Math.abs(isk), sign = isk < 0 ? '-' : '';
+  if (abs >= 1e9) return sign + (abs/1e9).toFixed(2) + 'B';
+  if (abs >= 1e6) return sign + (abs/1e6).toFixed(1) + 'M';
+  if (abs >= 1e3) return sign + (abs/1e3).toFixed(0) + 'K';
+  return sign + Math.round(abs).toLocaleString();
+}
+
+function formatTime(ms) {
+  const s = Math.floor(ms/1000);
+  return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+
+// ============================================================
+// SESSION 10 — CARGO PASTE ESTIMATOR
+// ============================================================
+// cargoResults stores the last API response so display can
+// be re-sorted and re-priced without hitting the server again.
+// ============================================================
+
+let cargoResults = null; // last /api/cargo/estimate response
+
+// Called when the cargo tab is opened — populate the character dropdown
+async function cargoTabOpened() {
+  try {
+    const r = await fetch('/api/characters');
+    const data = await r.json();
+    const sel = document.getElementById('cargo-adj-char');
+    // Rebuild options — keep the placeholder first
+    sel.innerHTML = '<option value="">— Select Character —</option>';
+    for (const char of (data.characters || [])) {
+      const opt = document.createElement('option');
+      opt.value = char.id;
+      opt.textContent = char.name + (char.sessionActive ? ' ✅' : '');
+      sel.appendChild(opt);
+    }
+  } catch (e) {
+    console.warn('[Cargo] Could not load characters:', e.message);
+  }
+}
+
+// Called whenever paste textarea changes — wipe stale results
+function cargoClearResults() {
+  cargoResults = null;
+  document.getElementById('cargo-results-panel').style.display = 'none';
+  document.getElementById('cargo-unresolved-panel').style.display = 'none';
+  document.getElementById('cargo-total-display').textContent = '—';
+  document.getElementById('cargo-total-sub').textContent = '';
+  document.getElementById('cargo-comparison').style.display = 'none';
+  document.getElementById('cargo-resolve-badge').style.display = 'none';
+  document.getElementById('cargo-adj-result').style.display = 'none';
+  document.getElementById('cargo-adj-btn').disabled = true;
+  document.getElementById('cargo-adj-btn').style.opacity = '0.5';
+  document.getElementById('cargo-error').style.display = 'none';
+  // SESSION 10 STUB: also hide nudge on clear
+  document.getElementById('cargo-pro-nudge').style.display = 'none';
+}
+
+// Clear everything including the textarea
+function cargoClear() {
+  document.getElementById('cargo-paste-input').value = '';
+  cargoClearResults();
+}
+
+// Main estimate function — posts paste text to server, shows results
+async function cargoEstimate() {
+  const pasteText = document.getElementById('cargo-paste-input').value.trim();
+  if (!pasteText) {
+    showCargoError('Please paste your EVE cargo first. In EVE: select items → Ctrl+C → click here → Ctrl+V');
+    return;
+  }
+
+  // Show loading state
+  document.getElementById('cargo-loading').style.display = 'block';
+  document.getElementById('cargo-error').style.display = 'none';
+  document.getElementById('cargo-results-panel').style.display = 'none';
+  document.getElementById('cargo-total-display').textContent = '...';
+
+  try {
+    const r = await fetch('/api/cargo/estimate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pasteText })
+    });
+    const data = await r.json();
+
+    if (!r.ok) {
+      showCargoError(data.error || 'Server error — please try again.');
+      return;
+    }
+
+    // Store results globally for re-sort/re-price without re-fetching
+    cargoResults = data;
+
+    // Enable the session adjust button now that we have a total
+    document.getElementById('cargo-adj-btn').disabled = false;
+    document.getElementById('cargo-adj-btn').style.opacity = '1';
+
+    // SESSION 10 STUB: Show upgrade nudge for free-tier, hide for pro.
+    // SESSION 16 TODO: data.proTier = true for paying subscribers — nudge auto-hides.
+    document.getElementById('cargo-pro-nudge').style.display = data.proTier ? 'none' : 'block';
+
+    // Render everything
+    cargoUpdateDisplay();
+
+  } catch (e) {
+    showCargoError('Could not reach server. Make sure PPG EVE Tool is running.');
+  } finally {
+    document.getElementById('cargo-loading').style.display = 'none';
+  }
+}
+
+// Re-render results using current price mode + sort — no extra server call needed
+function cargoUpdateDisplay() {
+  if (!cargoResults) return;
+
+  const priceMode = document.querySelector('input[name="cargo-price-mode"]:checked')?.value || 'sell';
+  const sortMode  = document.getElementById('cargo-sort').value || 'value_desc';
+
+  // Update the main total display
+  const total = priceMode === 'buy' ? cargoResults.totalBuy : cargoResults.totalSell;
+  const totalEl = document.getElementById('cargo-total-display');
+  totalEl.textContent = formatISK(total) + ' ISK';
+  totalEl.style.color = priceMode === 'buy' ? '#f0c040' : 'var(--teal)';
+
+  document.getElementById('cargo-total-label').textContent =
+    priceMode === 'buy'
+      ? (cargoResults.proTier ? 'JITA BUY VALUE' : 'EST. BUY VALUE')
+      : (cargoResults.proTier ? 'JITA SELL VALUE' : 'EST. SELL VALUE');
+
+  document.getElementById('cargo-total-sub').textContent =
+    `${cargoResults.itemCount} item type${cargoResults.itemCount !== 1 ? 's' : ''}`;
+
+  // Buy/sell comparison row
+  const compEl = document.getElementById('cargo-comparison');
+  compEl.style.display = 'grid';
+  document.getElementById('cargo-buy-total').textContent  = formatISK(cargoResults.totalBuy)  + ' ISK';
+  document.getElementById('cargo-sell-total').textContent = formatISK(cargoResults.totalSell) + ' ISK';
+
+  // Resolve badge
+  const badge = document.getElementById('cargo-resolve-badge');
+  badge.style.display = 'block';
+  if (cargoResults.unresolvedCount > 0) {
+    badge.textContent = `${cargoResults.resolvedCount}/${cargoResults.itemCount} priced`;
+    badge.style.color = '#f0c040';
+  } else {
+    badge.textContent = `✓ ALL ${cargoResults.itemCount} PRICED`;
+    badge.style.color = '#00ff88';
+  }
+
+  // Sort the items
+  const items = [...cargoResults.items]; // copy so we don't mutate the stored data
+  items.sort((a, b) => {
+    const aVal = priceMode === 'buy' ? a.buyTotal  : a.sellTotal;
+    const bVal = priceMode === 'buy' ? b.buyTotal  : b.sellTotal;
+    const aPrice = priceMode === 'buy' ? a.buyPrice : a.sellPrice;
+    const bPrice = priceMode === 'buy' ? b.buyPrice : b.sellPrice;
+    switch (sortMode) {
+      case 'value_desc': return bVal - aVal;
+      case 'value_asc':  return aVal - bVal;
+      case 'qty_desc':   return b.qty - a.qty;
+      case 'qty_asc':    return a.qty - b.qty;
+      case 'name_asc':   return a.name.localeCompare(b.name);
+      default:           return bVal - aVal;
+    }
+  });
+
+  // Build result rows
+  const rowsEl = document.getElementById('cargo-results-rows');
+  rowsEl.innerHTML = '';
+
+  for (const item of items) {
+    const unitPrice = priceMode === 'buy' ? item.buyPrice  : item.sellPrice;
+    const rowTotal  = priceMode === 'buy' ? item.buyTotal  : item.sellTotal;
+    const unresolved = !item.resolved;
+
+    const row = document.createElement('div');
+    row.style.cssText = `
+      display:grid;grid-template-columns:1fr 100px 130px 130px;gap:0;
+      padding:8px 16px;border-bottom:1px solid rgba(0,212,255,0.06);
+      font-size:12px;align-items:center;
+      ${unresolved ? 'opacity:0.45;' : ''}
+      transition:background 0.15s;
+    `;
+    row.onmouseover = () => row.style.background = 'rgba(0,212,255,0.03)';
+    row.onmouseout  = () => row.style.background = '';
+
+    row.innerHTML = `
+      <span style="color:${unresolved ? 'var(--dim)' : 'var(--text)'};font-weight:${unresolved ? '400' : '600'};">
+        ${escHtml(item.name)}${unresolved ? ' <span style="font-size:10px;color:#f0c040;">⚠ not found</span>' : ''}
+      </span>
+      <span style="text-align:right;color:var(--dim);font-family:'Orbitron',monospace;font-size:11px;">
+        ${item.qty.toLocaleString()}
+      </span>
+      <span style="text-align:right;color:var(--dim);font-family:'Orbitron',monospace;font-size:10px;">
+        ${unresolved ? '—' : formatISK(unitPrice) + ' ISK'}
+      </span>
+      <span style="text-align:right;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;
+        color:${unresolved ? 'var(--dim)' : (priceMode === 'buy' ? '#f0c040' : 'var(--teal)')};
+        text-shadow:${unresolved ? 'none' : '0 0 8px rgba(0,212,255,0.3)'};">
+        ${unresolved ? '—' : formatISK(rowTotal) + ' ISK'}
+      </span>
+    `;
+    rowsEl.appendChild(row);
+  }
+
+  // Show results panel
+  document.getElementById('cargo-results-panel').style.display = 'block';
+  const subtitle = cargoResults.unresolvedCount > 0
+    ? `${cargoResults.resolvedCount} priced · ${cargoResults.unresolvedCount} unresolved`
+    : `${cargoResults.resolvedCount} items priced at Jita`;
+  document.getElementById('cargo-results-sub').textContent = subtitle;
+
+  // Unresolved panel
+  const unresPanel = document.getElementById('cargo-unresolved-panel');
+  const unresList  = document.getElementById('cargo-unresolved-list');
+  if (cargoResults.unresolvedCount > 0) {
+    const unresItems = cargoResults.items.filter(i => !i.resolved);
+    unresList.innerHTML = unresItems.map(i =>
+      `<span style="color:var(--dim);">• ${escHtml(i.name)} (qty: ${i.qty.toLocaleString()})</span>`
+    ).join('<br>');
+    unresPanel.style.display = 'block';
+  } else {
+    unresPanel.style.display = 'none';
+  }
+}
+
+// Manual session adjustment — compare paste total against active session wallet delta
+async function cargoSessionAdjust() {
+  if (!cargoResults) {
+    showCargoError('Run an estimate first before adjusting a session.');
+    return;
+  }
+
+  const charId = document.getElementById('cargo-adj-char').value;
+  if (!charId) {
+    showCargoError('Please select a character for session adjustment.');
+    return;
+  }
+
+  const priceMode = document.querySelector('input[name="cargo-price-mode"]:checked')?.value || 'sell';
+  // Use the currently displayed price mode total as the paste value
+  const pasteTotal = priceMode === 'buy' ? cargoResults.totalBuy : cargoResults.totalSell;
+
+  try {
+    const r = await fetch('/api/cargo/session-adjust', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ charId, pasteTotal })
+    });
+    const data = await r.json();
+
+    const adjEl = document.getElementById('cargo-adj-result');
+    adjEl.style.display = 'block';
+
+    if (!data.hasSession) {
+      // No active session — just show cargo value standalone
+      adjEl.innerHTML = `
+        <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;
+          color:var(--dim);margin-bottom:10px;">NO ACTIVE SESSION</div>
+        <div style="font-size:12px;color:var(--dim);">
+          ${data.note}
+        </div>
+        <div style="margin-top:10px;text-align:center;">
+          <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;
+            color:var(--dim);margin-bottom:4px;">CARGO ESTIMATE</div>
+          <div style="font-family:'Orbitron',monospace;font-size:22px;font-weight:900;
+            color:var(--teal);">${formatISK(data.pasteTotal)} ISK</div>
+        </div>
+      `;
+    } else {
+      // Has active session — show full breakdown
+      const elapsed = formatTime(data.elapsedMs);
+      adjEl.innerHTML = `
+        <div style="font-family:'Orbitron',monospace;font-size:10px;letter-spacing:1px;
+          color:var(--dim);margin-bottom:10px;">SESSION ADJUSTMENT · ${escHtml(data.characterName)}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div style="text-align:center;background:rgba(0,20,50,0.5);border:1px solid var(--border);
+            border-radius:6px;padding:8px;">
+            <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;
+              color:var(--dim);margin-bottom:3px;">WALLET DELTA</div>
+            <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+              color:${data.walletDelta >= 0 ? '#00ff88' : 'var(--red)'};">
+              ${data.walletDelta >= 0 ? '+' : ''}${formatISK(data.walletDelta)} ISK
+            </div>
+          </div>
+          <div style="text-align:center;background:rgba(0,20,50,0.5);border:1px solid var(--border);
+            border-radius:6px;padding:8px;">
+            <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;
+              color:var(--dim);margin-bottom:3px;">CARGO VALUE</div>
+            <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+              color:var(--teal);">
+              +${formatISK(data.pasteTotal)} ISK
+            </div>
+          </div>
+          <div style="text-align:center;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.3);
+            border-radius:6px;padding:8px;">
+            <div style="font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1px;
+              color:var(--dim);margin-bottom:3px;">ADJUSTED TOTAL</div>
+            <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;
+              color:var(--teal);text-shadow:0 0 10px rgba(0,212,255,0.5);">
+              ${formatISK(data.adjustedTotal)} ISK
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;
+          padding-top:8px;border-top:1px solid rgba(0,212,255,0.1);">
+          <span style="font-size:11px;color:var(--dim);">Session elapsed: ${elapsed}</span>
+          <span style="font-family:'Orbitron',monospace;font-size:11px;color:#f0c040;font-weight:700;">
+            ≈ ${formatISK(data.adjustedIskPerHour)} ISK/hr
+          </span>
+        </div>
+      `;
+    }
+  } catch (e) {
+    showCargoError('Session adjustment failed — server error.');
+  }
+}
+
+function showCargoError(msg) {
+  const el = document.getElementById('cargo-error');
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+  document.getElementById('cargo-loading').style.display = 'none';
+  document.getElementById('cargo-total-display').textContent = '—';
+}
+
+// ── END SESSION 10 ──
+</script>
+</body>
+</html>

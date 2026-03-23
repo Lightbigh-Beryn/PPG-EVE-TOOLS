@@ -1,0 +1,35 @@
+{
+  "fleets": [
+    {
+      "id": "fleet_1774120810052_8sde3",
+      "name": "Fleet 1",
+      "color": "teal",
+      "role": "Mining",
+      "notes": "",
+      "locked": false,
+      "memberIds": [
+        "demo_1774120810052",
+        "demo_1774120812024",
+        "demo_1774120812756"
+      ],
+      "createdAt": 1774120810052
+    },
+    {
+      "id": "fleet_1774121149629_5cz3c",
+      "name": "Fleet 2",
+      "color": "teal",
+      "role": "Mining",
+      "notes": "",
+      "locked": false,
+      "memberIds": [
+        "demo_1774120843170"
+      ],
+      "createdAt": 1774121149629
+    }
+  ],
+  "unassigned": [
+    "demo_1774136971162",
+    "demo_1774136973179",
+    "demo_1774137056610"
+  ]
+}

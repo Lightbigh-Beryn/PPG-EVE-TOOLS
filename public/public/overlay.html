@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>PPG EVE Overlay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Exo+2:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:transparent;overflow:hidden;}
+
+    /* ── COMBINED / FLEET mode: 320x120 ── */
+    .ov-combined{
+      width:320px;min-height:90px;display:none;
+      align-items:center;gap:0;opacity:0;transition:opacity .5s;
+    }
+    .ov-combined.show{display:flex;}
+    .ov-combined.vis{opacity:1;}
+
+    .accent{width:3px;height:70px;flex-shrink:0;margin-right:12px;
+      border-radius:2px;background:linear-gradient(180deg,var(--c,#00d4ff),var(--cd,#0066aa));
+      box-shadow:0 0 10px rgba(0,212,255,0.6);}
+    .panel{background:rgba(5,10,18,.88);border:1px solid rgba(0,212,255,.2);
+      border-radius:8px;padding:10px 14px;flex:1;backdrop-filter:blur(4px);
+      box-shadow:0 0 20px rgba(0,212,255,.1),inset 0 1px 0 rgba(255,255,255,.04);
+      position:relative;}
+    .top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+    .lbl{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2.5px;color:rgba(0,212,255,.7);}
+    .sub-info{font-family:'Exo 2',sans-serif;font-size:10px;color:rgba(200,223,240,.45);}
+    .isk-big{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;color:#00d4ff;
+      line-height:1;text-shadow:0 0 15px rgba(0,212,255,.5);letter-spacing:1px;}
+    .bot-row{display:flex;align-items:center;gap:6px;margin-top:4px;}
+    .e-lbl{font-size:10px;color:rgba(200,223,240,.4);font-family:'Exo 2',sans-serif;}
+    .e-val{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;
+      color:#f0c040;text-shadow:0 0 8px rgba(240,192,64,.4);}
+    .ppg-tag{position:absolute;bottom:5px;right:8px;font-family:'Orbitron',monospace;
+      font-size:8px;letter-spacing:1px;color:rgba(0,212,255,.2);}
+
+    /* SESSION 6: Status + countdown row */
+    .status-row{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-top:5px;padding-top:5px;
+      border-top:1px solid rgba(0,212,255,.08);
+    }
+    .status-dot{
+      display:flex;align-items:center;gap:5px;
+      font-family:'Orbitron',monospace;font-size:8px;letter-spacing:1px;
+    }
+    .sdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+    .sdot.live{background:#00ff88;box-shadow:0 0 6px #00ff88;animation:blink 1.5s infinite;}
+    .sdot.idle{background:#f0c040;box-shadow:0 0 6px #f0c040;}
+    .sdot.warn{background:#ff4455;box-shadow:0 0 6px #ff4455;animation:blink 1s infinite;}
+    @keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+    .status-dot.live-txt{color:#00ff88;}
+    .status-dot.idle-txt{color:#f0c040;}
+    .status-dot.warn-txt{color:#ff4455;}
+
+    /* Asset countdown */
+    .asset-countdown{
+      font-family:'Orbitron',monospace;font-size:8px;letter-spacing:1px;
+      color:rgba(200,223,240,.35);cursor:default;
+    }
+    .asset-countdown.ready{color:#00ff88;}
+    .asset-countdown.soon{color:#f0c040;}
+
+    /* Wake button — only visible when idle, clicking forces a wake */
+    .wake-btn{
+      display:none;background:rgba(240,192,64,.12);border:1px solid rgba(240,192,64,.4);
+      color:#f0c040;font-family:'Orbitron',monospace;font-size:8px;letter-spacing:1px;
+      padding:2px 7px;border-radius:3px;cursor:pointer;transition:all .2s;
+    }
+    .wake-btn:hover{background:rgba(240,192,64,.25);}
+    .wake-btn.show{display:block;}
+
+    /* Token expired warning */
+    .token-warn{
+      display:none;background:rgba(255,68,85,.12);border:1px solid rgba(255,68,85,.4);
+      border-radius:5px;padding:5px 10px;margin-top:5px;text-align:center;
+      font-family:'Orbitron',monospace;font-size:8px;letter-spacing:1px;color:#ff4455;
+    }
+    .token-warn.show{display:block;}
+
+    /* ── STACKED mode ── */
+    .ov-stacked{width:320px;display:none;flex-direction:column;gap:5px;opacity:0;transition:opacity .5s;}
+    .ov-stacked.show{display:flex;}
+    .ov-stacked.vis{opacity:1;}
+    .s-row{display:flex;align-items:center;gap:9px;
+      background:rgba(5,10,18,.88);border:1px solid rgba(0,212,255,.15);
+      border-radius:7px;padding:7px 11px;backdrop-filter:blur(4px);}
+    .s-portrait{width:30px;height:30px;border-radius:50%;flex-shrink:0;
+      border:1px solid rgba(0,212,255,.3);background:rgba(0,40,70,.5);
+      overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:15px;}
+    .s-portrait img{width:100%;height:100%;object-fit:cover;}
+    .s-info{flex:1;min-width:0;}
+    .s-name{font-family:'Exo 2',sans-serif;font-size:11px;font-weight:600;
+      color:rgba(200,223,240,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .s-hr{font-family:'Orbitron',monospace;font-size:14px;font-weight:900;
+      color:#00d4ff;text-shadow:0 0 8px rgba(0,212,255,.4);}
+    .s-earned{font-family:'Orbitron',monospace;font-size:10px;color:#f0c040;white-space:nowrap;}
+    .s-total{background:rgba(0,20,50,.9);border:1px solid rgba(0,212,255,.3);
+      border-radius:7px;padding:7px 13px;display:flex;align-items:center;justify-content:space-between;}
+    .s-total-lbl{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;color:rgba(0,212,255,.6);}
+    .s-total-val{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;
+      color:#00d4ff;text-shadow:0 0 15px rgba(0,212,255,.5);}
+  </style>
+</head>
+<body>
+
+<div class="ov-combined" id="ov-combined">
+  <div class="accent" id="ov-accent"></div>
+  <div class="panel">
+    <div class="top-row">
+      <div class="lbl" id="ov-label">⚡ FLEET ISK / HR</div>
+      <div class="sub-info" id="ov-sub">—</div>
+    </div>
+    <div class="isk-big" id="ov-iskhr">WAITING...</div>
+    <div class="bot-row">
+      <span class="e-lbl">EARNED</span>
+      <span class="e-val" id="ov-earned">—</span>
+    </div>
+
+    <!-- SESSION 6: Status row — shows LIVE/IDLE + asset countdown -->
+    <div class="status-row">
+      <div class="status-dot live-txt" id="ov-status-dot">
+        <div class="sdot live" id="ov-sdot"></div>
+        <span id="ov-status-txt">LIVE</span>
+      </div>
+      <!-- Asset countdown: counts down to when ore/loot tracking becomes available -->
+      <div class="asset-countdown" id="ov-asset-cd" title="Time until full asset tracking is available">
+        ⛏ ASSET CALC IN —
+      </div>
+      <!-- Wake button: visible when session is idle, click to force a wallet check -->
+      <button class="wake-btn" id="ov-wake-btn" onclick="wakeSession()">▶ WAKE</button>
+    </div>
+
+    <!-- Token expired warning -->
+    <div class="token-warn" id="ov-token-warn">⚠ RE-LOGIN REQUIRED IN APP</div>
+
+    <div class="ppg-tag">PPG</div>
+  </div>
+</div>
+
+<div class="ov-stacked" id="ov-stacked">
+  <div id="stack-rows"></div>
+  <div class="s-total">
+    <span class="s-total-lbl">⚡ FLEET TOTAL</span>
+    <span class="s-total-val" id="s-total-val">—</span>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// PPG EVE OVERLAY — Session 6
+// URL params:
+//   clientId  = fleet ID or 'combined'
+//   mode      = 'combined' | 'stacked'
+//   color     = hex color override (optional)
+//   charId    = single character ID (for per-char status polling)
+// ============================================================
+
+const p        = new URLSearchParams(window.location.search);
+const clientId = p.get('clientId') || 'combined';
+const mode     = p.get('mode')     || 'combined';
+const charId   = p.get('charId')   || null;
+
+const ovCombined = document.getElementById('ov-combined');
+const ovStacked  = document.getElementById('ov-stacked');
+
+if (mode === 'stacked') ovStacked.classList.add('show');
+else                    ovCombined.classList.add('show');
+
+const colorParam = p.get('color');
+if (colorParam && document.getElementById('ov-accent')) {
+  document.getElementById('ov-accent').style.setProperty('--c', '#' + colorParam);
+}
+
+// ── Session 6: Asset countdown state ──
+// Tracked locally in the overlay — counts 60 minutes from when session went live
+let sessionStartTime  = null; // set when first live data arrives
+let assetReadyAt      = null; // sessionStartTime + 60 min
+let countdownInterval = null;
+let currentIdleMode   = 0;    // 0=live, 1=slow, 2=very slow
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const ws = new WebSocket(`${proto}//${location.host}?clientId=${clientId}`);
+  ws.onopen  = () => { ovCombined.classList.add('vis'); ovStacked.classList.add('vis'); };
+  ws.onmessage = e => { try { update(JSON.parse(e.data)); } catch(_) {} };
+  ws.onclose = () => setTimeout(connect, 5000);
+  ws.onerror = () => ws.close();
+}
+
+function update(data) {
+  const total  = data.totalIskPerHour || 0;
+  const earned = data.totalIskEarned  || 0;
+  const count  = data.activeCount     || data.characterCount || 0;
+  const chars  = data.characters      || [];
+  const name   = data.name            || 'FLEET';
+
+  // Start countdown timer on first data with active characters
+  if (!sessionStartTime && count > 0) {
+    sessionStartTime = Date.now();
+    assetReadyAt     = sessionStartTime + (60 * 60 * 1000); // 60 minutes
+    startCountdown();
+  }
+
+  // Combined card
+  document.getElementById('ov-label').textContent  = `⚡ ${name.toUpperCase()} ISK / HR`;
+  document.getElementById('ov-iskhr').textContent  = formatISK(total) + '/hr';
+  document.getElementById('ov-earned').textContent = formatISK(earned);
+  document.getElementById('ov-sub').textContent    = `${count} pilot${count !== 1 ? 's' : ''}`;
+
+  // Stacked rows
+  document.getElementById('s-total-val').textContent = formatISK(total) + '/hr';
+  const rows = document.getElementById('stack-rows');
+  rows.innerHTML = '';
+  chars.forEach(c => {
+    const row = document.createElement('div');
+    row.className = 's-row';
+    row.innerHTML = `
+      <div class="s-portrait">${c.portrait ? `<img src="${c.portrait}"/>` : '👨‍🚀'}</div>
+      <div class="s-info">
+        <div class="s-name">${c.name}</div>
+        <div class="s-hr">${formatISK(c.iskPerHour)}/hr</div>
+      </div>
+      <div class="s-earned">${formatISK(c.iskEarned)}</div>`;
+    rows.appendChild(row);
+  });
+
+  ovCombined.classList.add('vis');
+  ovStacked.classList.add('vis');
+}
+
+// ── SESSION 6: Asset countdown timer ──
+// Shows "ASSET CALC IN MM:SS" — hides seconds until last 30s
+function startCountdown() {
+  if (countdownInterval) clearInterval(countdownInterval);
+  countdownInterval = setInterval(tickCountdown, 1000);
+  tickCountdown();
+}
+
+function tickCountdown() {
+  const cdEl = document.getElementById('ov-asset-cd');
+  if (!assetReadyAt) { cdEl.textContent = ''; return; }
+
+  const remaining = assetReadyAt - Date.now();
+
+  if (remaining <= 0) {
+    // Asset snapshot is available
+    cdEl.textContent = '⛏ ASSET CALC READY';
+    cdEl.classList.add('ready');
+    cdEl.classList.remove('soon');
+    clearInterval(countdownInterval);
+    return;
+  }
+
+  const totalSecs = Math.ceil(remaining / 1000);
+  const mins = Math.floor(totalSecs / 60);
+  const secs = totalSecs % 60;
+
+  // Show seconds only in last 30 seconds
+  if (totalSecs <= 30) {
+    cdEl.classList.add('soon');
+    cdEl.textContent = `⛏ ASSET CALC IN ${secs}s`;
+  } else {
+    cdEl.classList.remove('soon');
+    cdEl.textContent = `⛏ ASSET CALC IN ${mins}m`;
+  }
+}
+
+// ── SESSION 6: Poll character status for idle/token state ──
+// If a charId is provided in the URL, poll /api/characters/:id/status
+// every 2 minutes to update the LIVE/IDLE indicator
+async function pollStatus() {
+  if (!charId) return;
+  try {
+    const r = await fetch(`/api/characters/${charId}/status`);
+    const d = await r.json();
+
+    const dotEl    = document.getElementById('ov-sdot');
+    const txtEl    = document.getElementById('ov-status-txt');
+    const rowEl    = document.getElementById('ov-status-dot');
+    const wakeBtn  = document.getElementById('ov-wake-btn');
+    const tokenWrn = document.getElementById('ov-token-warn');
+
+    // Token expired — show warning, hide wake button
+    if (d.tokenExpired) {
+      dotEl.className = 'sdot warn';
+      txtEl.textContent = 'TOKEN EXPIRED';
+      rowEl.className = 'status-dot warn-txt';
+      wakeBtn.classList.remove('show');
+      tokenWrn.classList.add('show');
+      return;
+    }
+    tokenWrn.classList.remove('show');
+
+    // Idle modes
+    if (d.idleMode === 2) {
+      dotEl.className = 'sdot idle';
+      txtEl.textContent = 'IDLE (30m)';
+      rowEl.className = 'status-dot idle-txt';
+      wakeBtn.classList.add('show');
+    } else if (d.idleMode === 1) {
+      dotEl.className = 'sdot idle';
+      txtEl.textContent = 'IDLE (10m)';
+      rowEl.className = 'status-dot idle-txt';
+      wakeBtn.classList.add('show');
+    } else {
+      dotEl.className = 'sdot live';
+      txtEl.textContent = 'LIVE';
+      rowEl.className = 'status-dot live-txt';
+      wakeBtn.classList.remove('show');
+    }
+
+    // Auto-stopped
+    if (d.autoStopped) {
+      dotEl.className = 'sdot warn';
+      txtEl.textContent = 'AUTO-ENDED';
+      rowEl.className = 'status-dot warn-txt';
+      wakeBtn.classList.remove('show');
+    }
+  } catch (e) { /* silent */ }
+}
+
+// ── SESSION 6: Wake button — forces server to reset idle state ──
+async function wakeSession() {
+  if (!charId) return;
+  try {
+    await fetch(`/api/characters/${charId}/wake`, { method: 'POST' });
+    // Optimistically update display
+    const dotEl = document.getElementById('ov-sdot');
+    const txtEl = document.getElementById('ov-status-txt');
+    const rowEl = document.getElementById('ov-status-dot');
+    dotEl.className = 'sdot live';
+    txtEl.textContent = 'LIVE';
+    rowEl.className = 'status-dot live-txt';
+    document.getElementById('ov-wake-btn').classList.remove('show');
+  } catch (e) { /* silent */ }
+}
+
+function formatISK(v) {
+  if (!v || isNaN(v)) return '0';
+  const a = Math.abs(v), s = v < 0 ? '-' : '';
+  if (a >= 1e9) return s + (a/1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return s + (a/1e6).toFixed(1) + 'M';
+  if (a >= 1e3) return s + (a/1e3).toFixed(0) + 'K';
+  return s + Math.round(a).toLocaleString();
+}
+
+ovCombined.classList.add('vis');
+ovStacked.classList.add('vis');
+connect();
+
+// Poll status every 2 minutes if charId provided
+if (charId) {
+  pollStatus();
+  setInterval(pollStatus, 120000);
+}
+</script>
+</body>
+</html>
